@@ -172,6 +172,15 @@
     <ClCompile Include="tests\View\MonitoringViewTest.cpp" />
     <ClCompile Include="src\Controller\MonitoringController.cpp" />
     <ClCompile Include="tests\Controller\MonitoringControllerTest.cpp" />
+
+    <!-- Phase 9: 코드 스멜 정리 - 정수 파싱 관용구 통합 -->
+    <ClCompile Include="tests\Controller\MenuInputTest.cpp" />
+
+    <!-- Phase 9: 코드 스멜 정리 - findSampleName 통합 -->
+    <ClCompile Include="tests\View\SampleLookupTest.cpp" />
+
+    <!-- Phase 9: 코드 스멜 정리 - filterByStatus 통합 -->
+    <ClCompile Include="tests\Model\OrderFilterTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -226,6 +235,11 @@
     <!-- Phase 7: 모니터링 통합 (feature/monitoring) -->
     <ClInclude Include="src\View\MonitoringView.h" />
     <ClInclude Include="src\Controller\MonitoringController.h" />
+
+    <!-- Phase 9: 코드 스멜 정리 -->
+    <ClInclude Include="src\Controller\MenuInput.h" />
+    <ClInclude Include="src\View\SampleLookup.h" />
+    <ClInclude Include="src\Model\OrderFilter.h" />
   </ItemGroup>
 
   <ItemGroup>

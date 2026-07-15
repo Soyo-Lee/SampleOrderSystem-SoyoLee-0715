@@ -140,6 +140,14 @@
     <ClCompile Include="src\Controller\OrderIntakeController.cpp" />
     <ClCompile Include="tests\View\OrderIntakeViewTest.cpp" />
     <ClCompile Include="tests\Controller\OrderIntakeControllerTest.cpp" />
+
+    <!-- Phase 4: 주문 승인 / 거절 (feature/approval-rejection) -->
+    <ClCompile Include="src\Controller\OrderApprovalDecision.cpp" />
+    <ClCompile Include="tests\Controller\OrderApprovalDecisionTest.cpp" />
+    <ClCompile Include="src\View\OrderApprovalView.cpp" />
+    <ClCompile Include="tests\View\OrderApprovalViewTest.cpp" />
+    <ClCompile Include="src\Controller\OrderApprovalController.cpp" />
+    <ClCompile Include="tests\Controller\OrderApprovalControllerTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -174,6 +182,11 @@
     <!-- Phase 3: 시료 주문(접수) -->
     <ClInclude Include="src\View\OrderIntakeView.h" />
     <ClInclude Include="src\Controller\OrderIntakeController.h" />
+
+    <!-- Phase 4: 주문 승인 / 거절 (feature/approval-rejection) -->
+    <ClInclude Include="src\Controller\OrderApprovalDecision.h" />
+    <ClInclude Include="src\View\OrderApprovalView.h" />
+    <ClInclude Include="src\Controller\OrderApprovalController.h" />
   </ItemGroup>
 
   <ItemGroup>

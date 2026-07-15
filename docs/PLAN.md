@@ -185,12 +185,50 @@ PoC(`Mission1/ConsoleMVC`, `Mission1/DataPersistence`, `Mission1/DataMonitor`,
 
 ## Phase 4 — 주문 승인 / 거절
 
-- [ ] `docs/features/order-approval-rejection.md` 구현: 재고 충분/부족 분기,
+- [x] `docs/features/order-approval-rejection.md` 구현: 재고 충분/부족 분기,
       승인 시 `CONFIRMED`/`PRODUCING` 전환, 거절 시 `REJECTED` 전환.
-- [ ] 재고 부족 시 실 생산량은 Phase 1에서 만든 공유 순수 함수(`ceil(부족분 /
+      - 완료: 판정 로직은 `src/Controller/OrderApprovalDecision.h/.cpp`
+        (`Controller::decideApproval`/`decideRejection`, 순수 함수 — I/O 없음)로
+        구현했다. `stockQty >= quantity`면 재고를 즉시 차감하고 `CONFIRMED`,
+        그렇지 않으면 `PRODUCING`으로 전환한다(재고는 이 시점에 모두 소비된
+        것으로 간주해 0으로 만든다). `decideRejection`은 상태만 `REJECTED`로
+        바꾸고 재고/생산 큐는 건드리지 않는다. 이 판정을 실제 메뉴 플로우로
+        묶는 오케스트레이션은 `src/Controller/OrderApprovalController.h/.cpp`
+        (`OrderApprovalController::process`)로 구현했다 — `OrderRepository`/
+        `SampleRepository`에서 `RESERVED` 주문만 필터링해 목록으로 보여주고
+        (`RESERVED`가 아닌 주문은 목록/선택 대상에서 완전히 제외), 번호 선택 ->
+        재고 확인 표시 -> 승인/거절 선택 -> 판정 적용 -> 두 Repository에 결과
+        영속화 -> 결과 표시까지의 왕복을 담당한다. 화면 표시는
+        `src/View/OrderApprovalView.h/.cpp`가 담당한다(계층 분리: Controller는
+        입출력 문자열 파싱/조합만, 실제 문구는 View). GoogleTest
+        (`OrderApprovalDecisionTest` 6개, `OrderApprovalViewTest` 10개,
+        `OrderApprovalControllerTest` 6개, 총 22개, 전체 회귀 146개 모두 포함)로
+        RESERVED 필터링/승인(충분·부족)/거절/잘못된 선택 케이스를 모두 커버했다.
+        `MainMenuController` 배선(실제 메뉴 3번에 연결)은 Phase 8 범위이므로
+        아직 하지 않았다 — 이 Phase는 기능 자체(Controller/View/Domain)만
+        완성한다.
+- [x] 재고 부족 시 실 생산량은 Phase 1에서 만든 공유 순수 함수(`ceil(부족분 /
       yield)`)를 그대로 호출해 사용한다(이 Phase에서 새로 만들지 않는다).
-- [ ] `PRODUCING` 전환 시 `productionQueuedAt`을 현재 시각으로 기록한다
+      - 완료: `OrderApprovalDecision::decideApproval`과
+        `OrderApprovalController::process`가 새 계산식을 만들지 않고
+        `Domain::calculateProductionPlan`(Phase 1, `src/Domain/
+        ProductionCalculator.h`)을 그대로 호출한다. `actualProductionQty`는
+        `ceil(부족분 / yield)`, 총 생산 시간은 `avgProductionTimeMin * 실
+        생산량`으로 계산된 값을 그대로 사용함을 테스트로 확인했다(부족분 170,
+        yield 0.88 -> 194 케이스).
+- [x] `PRODUCING` 전환 시 `productionQueuedAt`을 현재 시각으로 기록한다
       (`docs/features/lazy-production-progress.md` 참고).
+      - 완료: `decideApproval`은 "현재 시각"을 `nowIso8601` 문자열 파라미터로
+        주입받아(시스템 시계를 직접 호출하지 않음, ADR-002) `PRODUCING` 전환
+        시에만 `productionQueuedAt`에 그대로 기록한다. `CONFIRMED`로 즉시
+        전환되는 경우 `productionQueuedAt`은 계속 비어 있다(`std::nullopt`).
+        `OrderApprovalController`는 생성자에서 `std::function<std::string()>
+        nowProvider`를 주입받아 `decideApproval` 호출 시 그 결과를 넘긴다 —
+        실제 시스템 시계 연결(`std::chrono::system_clock::now()` -> ISO8601
+        변환)은 Composition Root(`main.cpp`)를 만지는 Phase 8에서 연결한다.
+        `OrderRepository::update`로 `productionQueuedAt`이 `data/orders.json`
+        (대응 fixture)에 실제로 저장됨을 `OrderApprovalControllerTest`로
+        확인했다.
 
 ## Phase 5 — 생산 라인
 

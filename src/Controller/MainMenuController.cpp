@@ -5,6 +5,9 @@
 #include <exception>
 #include <ios>
 
+// 3. 프로젝트 헤더
+#include "Aggregator/OrderStatusSummary.h"
+
 namespace Controller {
 
 namespace {
@@ -25,34 +28,60 @@ bool tryParseMenuNumber(const std::string& raw, int& outValue) {
 
 }  // namespace
 
-MainMenuController::MainMenuController(View::MainMenuView& view) : view_(view) {
+MainMenuController::MainMenuController(View::MainMenuView& view, View::IConsoleIO& io,
+    Repository::SampleRepository& sampleRepository, Repository::OrderRepository& orderRepository, NowProvider nowProvider)
+    : view_(view)
+    , sampleRepository_(sampleRepository)
+    , orderRepository_(orderRepository)
+    , sampleManagementView_(io)
+    , sampleManagementController_(sampleManagementView_, sampleRepository_)
+    , orderIntakeView_(io)
+    , orderIntakeController_(orderIntakeView_, sampleRepository_, orderRepository_, nowProvider)
+    , orderApprovalView_(io)
+    , orderApprovalController_(orderRepository_, sampleRepository_, orderApprovalView_, nowProvider)
+    , monitoringView_(io)
+    , monitoringController_(orderRepository_, sampleRepository_, monitoringView_)
+    , productionLineView_(io)
+    , productionLineController_(orderRepository_, sampleRepository_, productionLineView_)
+    , shipmentReleaseView_(io)
+    , shipmentReleaseController_(orderRepository_, sampleRepository_, shipmentReleaseView_, nowProvider) {
 }
 
 void MainMenuController::run() {
     bool running = true;
     while (running) {
         try {
-            view_.showMainMenu();
+            const std::vector<Model::Sample> samples = sampleRepository_.findAll();
+            const std::vector<Model::Order> orders = orderRepository_.findAll();
+
+            int totalStockQty = 0;
+            for (const auto& sample : samples) {
+                totalStockQty += sample.stockQty;
+            }
+            const Aggregator::OrderStatusSummary statusSummary = Aggregator::summarizeOrderStatus(orders);
+
+            view_.showMainMenu(static_cast<int>(samples.size()), totalStockQty, static_cast<int>(orders.size()),
+                statusSummary.producingCount);
             const std::string rawChoice = view_.promptMainMenuChoice();
 
             switch (parseMenuChoice(rawChoice)) {
                 case MenuChoice::SAMPLE_MANAGEMENT:
-                    view_.showNotImplemented("시료 관리");
+                    sampleManagementController_.run();
                     break;
                 case MenuChoice::ORDER_INTAKE:
-                    view_.showNotImplemented("시료 주문");
+                    orderIntakeController_.run();
                     break;
                 case MenuChoice::APPROVAL_REJECTION:
-                    view_.showNotImplemented("승인/거절");
+                    orderApprovalController_.process();
                     break;
                 case MenuChoice::MONITORING:
-                    view_.showNotImplemented("모니터링");
+                    monitoringController_.process();
                     break;
                 case MenuChoice::PRODUCTION_LINE:
-                    view_.showNotImplemented("생산 라인");
+                    productionLineController_.run();
                     break;
                 case MenuChoice::SHIPMENT_RELEASE:
-                    view_.showNotImplemented("출고");
+                    shipmentReleaseController_.process();
                     break;
                 case MenuChoice::EXIT:
                     view_.showGoodbye();

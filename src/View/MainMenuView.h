@@ -21,17 +21,14 @@ public:
     MainMenuView(const MainMenuView&) = delete;
     MainMenuView& operator=(const MainMenuView&) = delete;
 
-    // 메인 메뉴(7개 항목: 업무 메뉴 6개 + 종료)를 출력하고 선택 입력을
-    // 원본 문자열로 반환한다.
-    void showMainMenu();
+    // 메인 메뉴(7개 항목: 업무 메뉴 6개 + 종료)와 요약 정보(등록 시료 종수/
+    // 총 재고/전체 주문 건수 - REJECTED 포함/생산라인 대기 건수)를 출력하고
+    // 선택 입력을 원본 문자열로 반환한다(docs/features/main-menu.md).
+    void showMainMenu(int sampleCount, int totalStockQty, int totalOrderCount, int producingCount);
     std::string promptMainMenuChoice();
 
     // 잘못된 입력(숫자가 아니거나 정의되지 않은 번호) 안내를 출력한다.
     void showInvalidInputMessage();
-
-    // Phase 0 골격 단계: 선택한 업무 메뉴가 아직 구현되지 않았음을 안내한다.
-    // menuName은 화면에 그대로 노출된다(예: "시료 관리").
-    void showNotImplemented(const std::string& menuName);
 
     // 종료 인사.
     void showGoodbye();

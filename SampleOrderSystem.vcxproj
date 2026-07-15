@@ -118,11 +118,25 @@
     <ClCompile Include="src\View\OrderIntakeView.cpp" />
     <ClCompile Include="src\Controller\OrderIntakeController.cpp" />
 
+    <!-- Phase 4: 주문 승인 / 거절 -->
+    <ClCompile Include="src\Controller\OrderApprovalDecision.cpp" />
+    <ClCompile Include="src\View\OrderApprovalView.cpp" />
+    <ClCompile Include="src\Controller\OrderApprovalController.cpp" />
+
     <!-- Phase 5: 생산 라인 + Lazy 재계산 -->
     <ClCompile Include="src\Domain\TimeUtil.cpp" />
     <ClCompile Include="src\Domain\ProductionProgressRecalculator.cpp" />
     <ClCompile Include="src\Controller\ProductionLineController.cpp" />
     <ClCompile Include="src\View\ProductionLineView.cpp" />
+
+    <!-- Phase 6: 출고 처리 -->
+    <ClCompile Include="src\Controller\ShipmentReleaseDecision.cpp" />
+    <ClCompile Include="src\View\ShipmentReleaseView.cpp" />
+    <ClCompile Include="src\Controller\ShipmentReleaseController.cpp" />
+
+    <!-- Phase 7: 모니터링 통합 -->
+    <ClCompile Include="src\View\MonitoringView.cpp" />
+    <ClCompile Include="src\Controller\MonitoringController.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -157,11 +171,25 @@
     <ClInclude Include="src\View\OrderIntakeView.h" />
     <ClInclude Include="src\Controller\OrderIntakeController.h" />
 
+    <!-- Phase 4: 주문 승인 / 거절 -->
+    <ClInclude Include="src\Controller\OrderApprovalDecision.h" />
+    <ClInclude Include="src\View\OrderApprovalView.h" />
+    <ClInclude Include="src\Controller\OrderApprovalController.h" />
+
     <!-- Phase 5: 생산 라인 + Lazy 재계산 -->
     <ClInclude Include="src\Domain\TimeUtil.h" />
     <ClInclude Include="src\Domain\ProductionProgressRecalculator.h" />
     <ClInclude Include="src\Controller\ProductionLineController.h" />
     <ClInclude Include="src\View\ProductionLineView.h" />
+
+    <!-- Phase 6: 출고 처리 -->
+    <ClInclude Include="src\Controller\ShipmentReleaseDecision.h" />
+    <ClInclude Include="src\View\ShipmentReleaseView.h" />
+    <ClInclude Include="src\Controller\ShipmentReleaseController.h" />
+
+    <!-- Phase 7: 모니터링 통합 -->
+    <ClInclude Include="src\View\MonitoringView.h" />
+    <ClInclude Include="src\Controller\MonitoringController.h" />
   </ItemGroup>
 
   <ItemGroup>

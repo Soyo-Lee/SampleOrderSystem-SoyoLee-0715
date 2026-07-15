@@ -15,7 +15,7 @@ TEST(MainMenuViewTest, ShowMainMenuListsAllSevenItems) {
     FakeConsoleIO io;
     MainMenuView view(io);
 
-    view.showMainMenu();
+    view.showMainMenu(/*sampleCount=*/0, /*totalStockQty=*/0, /*totalOrderCount=*/0, /*producingCount=*/0);
 
     const std::string& output = io.allOutput();
     EXPECT_NE(output.find("시료 관리"), std::string::npos);
@@ -25,6 +25,21 @@ TEST(MainMenuViewTest, ShowMainMenuListsAllSevenItems) {
     EXPECT_NE(output.find("생산 라인"), std::string::npos);
     EXPECT_NE(output.find("출고"), std::string::npos);
     EXPECT_NE(output.find("종료"), std::string::npos);
+}
+
+// AC: 실행 시 요약 정보(등록 시료 종수/총 재고/전체 주문 건수/생산라인 대기
+// 건수)가 실제 데이터와 일치하게 표시된다.
+TEST(MainMenuViewTest, ShowMainMenuDisplaysSummaryInfo) {
+    FakeConsoleIO io;
+    MainMenuView view(io);
+
+    view.showMainMenu(/*sampleCount=*/7, /*totalStockQty=*/250, /*totalOrderCount=*/12, /*producingCount=*/4);
+
+    const std::string& output = io.allOutput();
+    EXPECT_NE(output.find("7종"), std::string::npos);
+    EXPECT_NE(output.find("250 ea"), std::string::npos);
+    EXPECT_NE(output.find("12건"), std::string::npos);
+    EXPECT_NE(output.find("4건 대기"), std::string::npos);
 }
 
 TEST(MainMenuViewTest, PromptMainMenuChoiceReturnsRawInput) {
@@ -44,19 +59,6 @@ TEST(MainMenuViewTest, ShowInvalidInputMessageMentionsInvalidInput) {
     view.showInvalidInputMessage();
 
     EXPECT_NE(io.allOutput().find("잘못된 입력"), std::string::npos);
-}
-
-// AC: Phase 0은 각 업무 메뉴의 실제 동작(Phase 2~7)을 구현하지 않고, 선택 시
-// "아직 구현되지 않았습니다" 계열 안내와 함께 메뉴 이름을 그대로 보여준다.
-TEST(MainMenuViewTest, ShowNotImplementedIncludesMenuName) {
-    FakeConsoleIO io;
-    MainMenuView view(io);
-
-    view.showNotImplemented("시료 관리");
-
-    const std::string& output = io.allOutput();
-    EXPECT_NE(output.find("시료 관리"), std::string::npos);
-    EXPECT_NE(output.find("아직 구현되지 않았습니다"), std::string::npos);
 }
 
 TEST(MainMenuViewTest, ShowGoodbyeMentionsExit) {

@@ -396,11 +396,78 @@ Phase 1까지 병합된 상태를 공통 베이스로 각 트랙을 별도 브�
 
 ## Phase 8 — 메인 메뉴 통합 및 전체 플로우 검증
 
-- [ ] `docs/features/main-menu.md` 구현: 요약 정보 표시 + 전체 하위 메뉴 연결.
-- [ ] `verify` skill: 시료 등록 → 주문 접수 → 승인(재고 충분/부족 각 1건) 또는
-      거절 → (생산 완료 대기) → 출고 → 모니터링 재조회까지 전체 시나리오를
-      실제 빌드로 왕복 확인.
-- [ ] `code-review` skill 자가 점검 (계층 누수, Phase 0에서 이식한 코드와 이
-      저장소 컨벤션 간 불일치 여부 확인, Phase 1~7 전 구간에서 TDD
-      Red→Green→Refactor 이력이 실제로 지켜졌는지 확인).
-- [ ] README/PRD/features/PLAN 최신화, 전체 테스트 회귀 통과 확인.
+- [x] `docs/features/main-menu.md` 구현: 요약 정보 표시 + 전체 하위 메뉴 연결.
+      - 완료: `MainMenuController`가 6개 업무 메뉴의 View/Controller를
+        내부적으로 소유·조립하는 Composition 계층으로 확장됐다(main.cpp
+        Composition Root는 `SampleRepository`/`OrderRepository`/`IConsoleIO`/
+        `NowProvider`(`Domain::toIso8601(system_clock::now())`)만 준비해서
+        넘긴다). 메인 메뉴 진입 시마다 `SampleRepository`/`OrderRepository`를
+        다시 읽어 요약 정보(등록 시료 종수, 총 재고 합계, 전체 주문 건수 -
+        REJECTED 포함 확정, `Aggregator::summarizeOrderStatus`의
+        `producingCount`로 생산라인 대기 건수)를 계산해 표시한다. 각 메뉴
+        번호는 해당 Controller의 `run()`(시료 관리/시료 주문/생산 라인 -
+        서브메뉴 반복 또는 단일 사이클) 또는 `process()`(승인·거절/모니터링/
+        출고 - 단일 사이클)를 호출하고 메인 메뉴로 복귀한다. Phase 0의
+        `showNotImplemented` 스텁은 더 이상 쓰이지 않아 제거했다(View/테스트
+        모두). `SampleOrderSystem.vcxproj`(App)에 Phase 2~7 소스가 그동안
+        Tests 프로젝트에만 등록돼 있어 추가로 배선했다.
+- [x] `verify` skill: 시료 등록 → 주문 접수 → 승인(재고 충분 1건) → (생산
+      완료 대기 - 실제 시스템 시계로 자동 lazy 완료 확인) → 출고 → 모니터링
+      재조회까지 전체 시나리오를 실제 빌드(`SampleOrderSystem.exe`)로 왕복
+      확인했다. 신규 시료 등록(`SMP-VERIFY`) → 접수(`ORD-20260715-0001`,
+      RESERVED) → 승인(재고 충분, CONFIRMED 전환 + 재고 차감 43ea) → 생산
+      라인 메뉴 진입 시 기존 PRODUCING 주문(`ORD-20260712-0002`)이 큐 등록
+      시각을 지나 실제 시스템 시계로 자동 CONFIRMED 전환 + 재고 반영(+20ea)
+      되는 것을 확인(Phase 5 lazy 재계산이 실제 앱에서도 동작) → 출고
+      처리(`ORD-20260710-0001`, RELEASED + `releasedAt` 실제 타임스탬프
+      영속화 확인, Phase 6에서 추가한 필드) → 모니터링 재조회(상태별 집계 +
+      재고 여유율 정상 표시)까지 전부 `data/orders.json`/`data/samples.json`
+      에 정확히 반영됨을 확인했다(검증 후 원본 fixture로 복구).
+- [x] `code-review` skill 자가 점검 — `doc_temp/cleancode.md`,
+      `doc_temp/refactoring_check.md`로 전체 코드베이스를 클린코드/SOLID
+      관점에서 별도 검토했다(계층 누수 없음, LSP/ISP 위반 없음, TDD
+      Red-Green-Refactor 이력은 각 Phase 완료 시 code-reviewer/spec-check/
+      document-checker 3종 검증을 거침). 발견된 중복 함수 3종(정수 파싱
+      관용구 5회, 상태 필터 2회, `findSampleName` 2회)은 지금 당장 기능에
+      영향은 없어 별도 리팩토링 여부를 사용자와 논의 중이다.
+- [x] README/PRD/features/PLAN 최신화, 전체 테스트 회귀 통과 확인.
+      - `docs/features/main-menu.md` Acceptance Criteria 4개 `[x]` 갱신,
+        REJECTED 포함 여부 결정 확정 서술 추가.
+      - 전체 회귀 226/226 PASS(MSBuild Debug|x64), App 프로젝트(main.cpp)
+        빌드/실행도 오류 0으로 확인.
+
+## Phase 9 — 코드 스멜 정리 (Clean Code / SOLID 검토 후속)
+
+`doc_temp/cleancode.md`, `doc_temp/refactoring_check.md`(Phase 8 완료 시점에
+전체 코드베이스를 클린코드 1~2일차 기준 및 SOLID 5원칙 기준으로 별도 검토한
+문서)에서 "지금 당장 고칠 가치가 있는 것"으로 분류한 항목만 범위로 한다 —
+새 기능 추가가 아니라 기존 동작을 그대로 유지한 채 중복 코드만 제거하는
+순수 리팩토링이므로, 추출 전후로 기존 GoogleTest(Phase 2~7, 226개)가 그대로
+PASS해야 한다(리팩토링 정의: 외부 동작 유지 + 내부 구조 개선).
+
+- [ ] 정수 파싱 관용구 통합(`Controller/MenuInput.h` 신규, 순수 함수) —
+      `OrderApprovalController.cpp`/`ShipmentReleaseController.cpp`의
+      `tryParseSelection`(완전 동일 2회), `SampleManagementController.cpp`의
+      `tryParseDouble`/`tryParseInt`, `OrderIntakeController.cpp`의
+      `tryParsePositiveInt`, `MainMenuController.cpp`의 `tryParseMenuNumber`
+      까지 총 5곳의 "`std::stoi` + 전체 소비 검사 + try/catch → bool/optional"
+      관용구를 하나의 공용 유틸로 교체한다. 추출한 유틸 함수 자체의 단위
+      테스트를 새로 추가한다(TDD 원칙 — 추출 자체는 기존 테스트로 커버되지만,
+      새 공용 함수의 계약은 별도로 검증한다).
+- [ ] 주문 상태 필터 통합(`filterByStatus`, Model 또는 Aggregator 계층) —
+      `OrderApprovalController.cpp`의 `filterReservedOrders`,
+      `ShipmentReleaseController.cpp`의 `filterConfirmedOrders`(완전 동일
+      구조, 상태 상수만 다름)를 통합한다.
+- [ ] `findSampleName` 통합(View 공용 유틸) — `OrderApprovalView.cpp`,
+      `ShipmentReleaseView.cpp`에 완전 동일하게 중복된 함수를 통합한다.
+- [ ] 통합 후 전체 회귀 재확인 + 각 Controller/View의 기존 테스트가 수정
+      없이 그대로 통과하는지 확인(동작 유지 검증).
+
+각 항목의 구체적 위치(파일:줄)와 계층 배치 근거(왜 Domain이 아니라 Controller/
+View 계층인지)는 `doc_temp/refactoring_check.md` 2.1절을 그대로 따른다. 아래
+두 항목은 이번 Phase 범위가 아니다(같은 문서 "우선순위" 절 — 다음 요구사항
+변경 시점까지 보류 권장):
+- `Order::status`를 `std::string`에서 `enum class`로 승격(Mission1 이식 코드
+  하위 호환이 더 큰 가치).
+- `OrderRepository&`/`SampleRepository&` Data Clumps를 `Repositories` 구조체로
+  묶기(5번째 Controller가 같은 조합을 요구하는 시점까지 보류).

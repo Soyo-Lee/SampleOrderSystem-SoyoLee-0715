@@ -1,4 +1,4 @@
-// Phase 1: Model::Order <-> JsonValue 직렬화/역직렬화 검증(productionQueuedAt 포함).
+﻿// Phase 1: Model::Order <-> JsonValue 직렬화/역직렬화 검증(productionQueuedAt 포함).
 #include <gtest/gtest.h>
 
 #include "Model/Order.h"

@@ -1,4 +1,4 @@
-// docs/features/sample-management.md Acceptance Criteria 구현: 시료 등록,
+﻿// docs/features/sample-management.md Acceptance Criteria 구현: 시료 등록,
 // 목록 조회(+재고 표시), 이름 검색. TDD Red 단계 — SampleManagementController가
 // 실제 로직을 구현하기 전에 먼저 작성한다. Repository::SampleRepository는 Phase 1에서
 // 완성된 것을 그대로 재사용한다(새로 만들지 않는다).

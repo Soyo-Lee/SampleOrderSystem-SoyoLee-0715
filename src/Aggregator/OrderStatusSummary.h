@@ -1,4 +1,4 @@
-// 반입 출처: Mission1/DataMonitor (src/Aggregator/OrderStatusSummary.h).
+﻿// 반입 출처: Mission1/DataMonitor (src/Aggregator/OrderStatusSummary.h).
 // docs/features/monitoring.md Acceptance Criteria: 상태별 주문 건수 집계 (순수 함수).
 #pragma once
 

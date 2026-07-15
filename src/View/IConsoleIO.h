@@ -1,4 +1,4 @@
-// 반입 출처: Mission1/ConsoleMVC (src/View/IConsoleIO.h) — 콘솔 입출력 추상화 인터페이스.
+﻿// 반입 출처: Mission1/ConsoleMVC (src/View/IConsoleIO.h) — 콘솔 입출력 추상화 인터페이스.
 #pragma once
 
 // 1. 표준 라이브러리

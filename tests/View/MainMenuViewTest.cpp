@@ -1,4 +1,4 @@
-// docs/PLAN.md Phase 0: ConsoleMVC 골격을 7개 메뉴(시료 관리/시료 주문/승인·거절/
+﻿// docs/PLAN.md Phase 0: ConsoleMVC 골격을 7개 메뉴(시료 관리/시료 주문/승인·거절/
 // 모니터링/생산 라인/출고/메인)에 맞게 일반화한 View의 얇은 뼈대. TDD Red 단계 —
 // 이 테스트는 MainMenuView.h/.cpp가 구현되기 전에 먼저 작성한다.
 #include <gtest/gtest.h>

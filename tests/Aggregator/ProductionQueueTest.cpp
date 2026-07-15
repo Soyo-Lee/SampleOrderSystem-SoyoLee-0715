@@ -1,4 +1,4 @@
-// Phase 1: docs/SPEC.md 2.4절 - 생산 큐는 별도 파일 없이 PRODUCING 상태 Order의
+﻿// Phase 1: docs/SPEC.md 2.4절 - 생산 큐는 별도 파일 없이 PRODUCING 상태 Order의
 // 파생 뷰로 구현한다(productionQueuedAt 오름차순 = FIFO).
 #include <string>
 #include <vector>

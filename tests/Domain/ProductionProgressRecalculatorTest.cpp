@@ -1,4 +1,4 @@
-// docs/features/lazy-production-progress.md 3절 재계산 알고리즘. 순수 함수 -
+﻿// docs/features/lazy-production-progress.md 3절 재계산 알고리즘. 순수 함수 -
 // 고정된 "현재 시각" 값을 주입해 (a) 완료 전환+재고 반영, (b) 진행 중인 주문의
 // 진행률/예상 완료 시각, (c) 여러 건이 한 번에 완료되는 케이스(FIFO 순차 누적),
 // (d) 빈 큐를 각각 검증한다.

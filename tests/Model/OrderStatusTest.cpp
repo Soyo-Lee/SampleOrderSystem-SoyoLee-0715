@@ -1,4 +1,4 @@
-// Phase 1: docs/SPEC.md 2.3절 주문 상태값을 고정(freeze)하는 Model::OrderStatus 검증.
+﻿// Phase 1: docs/SPEC.md 2.3절 주문 상태값을 고정(freeze)하는 Model::OrderStatus 검증.
 #include <string>
 
 #include <gtest/gtest.h>

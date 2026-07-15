@@ -1,4 +1,4 @@
-// docs/features/lazy-production-progress.md 3-6절: "현재 시각"을 파라미터로 받는
+﻿// docs/features/lazy-production-progress.md 3-6절: "현재 시각"을 파라미터로 받는
 // 순수 재계산 함수가 ISO8601 문자열(productionQueuedAt 등)과 time_point를 오가야
 // 하므로, 그 전제가 되는 순수 변환 유틸을 먼저 검증한다(시스템 시계 호출 없음).
 #include <chrono>

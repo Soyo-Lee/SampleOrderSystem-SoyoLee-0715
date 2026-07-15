@@ -1,4 +1,4 @@
-// 반입 출처: Mission1/DataMonitor (src/Aggregator/StockStatus.h).
+﻿// 반입 출처: Mission1/DataMonitor (src/Aggregator/StockStatus.h).
 // docs/features/monitoring.md Acceptance Criteria: 시료별 재고 상태 판정 (순수 함수).
 #pragma once
 

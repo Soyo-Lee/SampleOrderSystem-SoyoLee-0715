@@ -1,4 +1,4 @@
-// docs/PLAN.md Phase 8: 메인 메뉴 통합 - 요약 정보 표시 + 6개 업무 메뉴를 실제
+﻿// docs/PLAN.md Phase 8: 메인 메뉴 통합 - 요약 정보 표시 + 6개 업무 메뉴를 실제
 // Controller로 배선한다. TDD Red 단계 — 구현 전에 먼저 작성한다.
 #include <cstdio>
 #include <string>

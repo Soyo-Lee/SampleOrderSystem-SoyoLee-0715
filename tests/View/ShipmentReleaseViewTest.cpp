@@ -1,4 +1,4 @@
-// Phase 6: docs/features/shipment-release.md 출고 처리 메뉴 전용 View.
+﻿// Phase 6: docs/features/shipment-release.md 출고 처리 메뉴 전용 View.
 // TDD Red 단계 — ShipmentReleaseView.h/.cpp가 구현되기 전에 먼저 작성한다.
 #include <string>
 #include <vector>

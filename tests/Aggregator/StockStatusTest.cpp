@@ -1,4 +1,4 @@
-// 반입 출처: Mission1/DataMonitor (tests/StockStatusTests.cpp) — 이 저장소의
+﻿// 반입 출처: Mission1/DataMonitor (tests/StockStatusTests.cpp) — 이 저장소의
 // Model::Sample/Model::Order/Aggregator 네임스페이스 규칙에 맞춰 이식.
 #include <string>
 #include <vector>

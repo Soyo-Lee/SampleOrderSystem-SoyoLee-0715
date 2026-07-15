@@ -1,4 +1,4 @@
-// Phase 1: data/orders.json CRUD 저장소(OrderRepository). idField="orderId"
+﻿// Phase 1: data/orders.json CRUD 저장소(OrderRepository). idField="orderId"
 // (docs/SPEC.md ADR-004). 파일 없음/빈 배열/손상 케이스에서 안전하게 처리한다.
 #include <cstdio>
 #include <string>

@@ -1,4 +1,4 @@
-// docs/features/production-line.md: FIFO 큐 표시(현재 처리 중 1건 + 대기 중 목록),
+﻿// docs/features/production-line.md: FIFO 큐 표시(현재 처리 중 1건 + 대기 중 목록),
 // 큐가 비어 있으면 "생산 대기 없음"을 안전하게 표시한다.
 #include <string>
 #include <vector>

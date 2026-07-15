@@ -1,4 +1,4 @@
-// 반입 출처: Mission1/DataMonitor (src/Aggregator/StockStatus.cpp).
+﻿// 반입 출처: Mission1/DataMonitor (src/Aggregator/StockStatus.cpp).
 #include "StockStatus.h"
 
 #include <algorithm>

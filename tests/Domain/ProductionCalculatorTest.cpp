@@ -1,4 +1,4 @@
-// Phase 1: 공유 순수 함수(실 생산량/총 생산 시간 계산). Phase 4/5가 이 함수를 재사용한다
+﻿// Phase 1: 공유 순수 함수(실 생산량/총 생산 시간 계산). Phase 4/5가 이 함수를 재사용한다
 // (docs/PLAN.md Phase 1, docs/features/order-approval-rejection.md).
 #include <stdexcept>
 

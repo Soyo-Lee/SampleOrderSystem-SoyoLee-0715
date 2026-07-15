@@ -1,4 +1,4 @@
-// Phase 4: docs/features/order-approval-rejection.md 승인/거절 오케스트레이션
+﻿// Phase 4: docs/features/order-approval-rejection.md 승인/거절 오케스트레이션
 // Controller. OrderApprovalDecision(순수 판정)과 OrderApprovalView(화면)를
 // Repository(영속화)와 묶어 실제 승인/거절 플로우를 완성한다. TDD Red 단계 —
 // 구현 전에 먼저 작성한다. 파일 I/O 자체는 실제 OrderRepository/SampleRepository

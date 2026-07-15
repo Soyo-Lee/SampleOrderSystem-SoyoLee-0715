@@ -1,4 +1,4 @@
-// Phase 6: docs/features/shipment-release.md 출고 처리 오케스트레이션
+﻿// Phase 6: docs/features/shipment-release.md 출고 처리 오케스트레이션
 // Controller. ShipmentReleaseDecision(순수 판정)과 ShipmentReleaseView(화면)를
 // Repository(영속화)와 묶어 실제 출고 플로우를 완성한다. TDD Red 단계 —
 // 구현 전에 먼저 작성한다. 파일 I/O 자체는 실제 OrderRepository로 검증한다

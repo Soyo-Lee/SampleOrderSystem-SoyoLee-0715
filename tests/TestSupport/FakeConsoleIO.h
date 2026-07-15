@@ -1,4 +1,4 @@
-// 반입 출처: Mission1/ConsoleMVC (tests/TestSupport/FakeConsoleIO.h) — 콘솔 I/O를
+﻿// 반입 출처: Mission1/ConsoleMVC (tests/TestSupport/FakeConsoleIO.h) — 콘솔 I/O를
 // 인터페이스로 추상화했으므로 테스트에서는 실제 stdin/stdout 대신 이 대역을 사용한다
 // (CLAUDE.md 2절, docs/SPEC.md ADR-002).
 #pragma once

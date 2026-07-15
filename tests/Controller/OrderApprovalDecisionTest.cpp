@@ -1,4 +1,4 @@
-// Phase 4: docs/features/order-approval-rejection.md 승인/거절 판정 순수 함수.
+﻿// Phase 4: docs/features/order-approval-rejection.md 승인/거절 판정 순수 함수.
 // I/O 의존성이 없으므로 mock 없이 실제 Model::Order/Model::Sample로 검증한다
 // (docs/SPEC.md ADR-002). TDD Red 단계 — 구현 전에 먼저 작성한다.
 #include <string>

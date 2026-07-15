@@ -1,4 +1,4 @@
-// Phase 7: docs/features/monitoring.md 모니터링 화면 View. TDD Red 단계 —
+﻿// Phase 7: docs/features/monitoring.md 모니터링 화면 View. TDD Red 단계 —
 // 구현 전에 먼저 작성한다. Aggregator(순수 집계/판정)의 결과를 받아 화면에
 // 표시하는 책임만 가진다(계층 분리: 집계 로직 자체는 여기서 재구현하지 않는다).
 #include <string>

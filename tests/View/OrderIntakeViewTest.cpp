@@ -1,4 +1,4 @@
-// docs/features/order-intake.md 표시 예시(레이아웃 자유) 기반. TDD Red 단계 —
+﻿// docs/features/order-intake.md 표시 예시(레이아웃 자유) 기반. TDD Red 단계 —
 // OrderIntakeView.h/.cpp가 구현되기 전에 먼저 작성한다.
 #include <gtest/gtest.h>
 

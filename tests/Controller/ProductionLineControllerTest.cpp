@@ -1,4 +1,4 @@
-// Phase 5: 생산 라인 컨트롤러 - Repository에서 읽어 Lazy 재계산 후 완료 전환분을
+﻿// Phase 5: 생산 라인 컨트롤러 - Repository에서 읽어 Lazy 재계산 후 완료 전환분을
 // 저장소에 반영하고 View로 표시한다. Repository는 OrderRepository/SampleRepository
 // (인터페이스가 없어 GoogleMock 주입이 불가능 - 시그니처 변경 금지) 실 구현체를 임시
 // 파일로 사용하고(기존 OrderRepositoryTest/SampleRepositoryTest와 동일 관례), 콘솔

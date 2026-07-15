@@ -1,4 +1,4 @@
-// 반입 출처: Mission1/DataPersistence (tests/Json/JsonValueTest.cpp, 원본:
+﻿// 반입 출처: Mission1/DataPersistence (tests/Json/JsonValueTest.cpp, 원본:
 // https://github.com/Soyo-Lee/Json-Parsing.git JsonParsing/JsonValueTest.cpp).
 // DataPersistence에서 이미 TDD로 검증된 테스트를 이 저장소의 Repository 계층
 // 경로에 맞춰 그대로 반입한다 (docs/SPEC.md ADR-003).

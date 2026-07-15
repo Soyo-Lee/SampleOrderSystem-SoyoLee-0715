@@ -1,4 +1,4 @@
-// Phase 1: Model::Sample <-> JsonValue 직렬화/역직렬화 검증.
+﻿// Phase 1: Model::Sample <-> JsonValue 직렬화/역직렬화 검증.
 #include <gtest/gtest.h>
 
 #include "Model/Sample.h"

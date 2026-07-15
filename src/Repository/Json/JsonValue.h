@@ -1,4 +1,4 @@
-// 반입 출처: Mission1/DataPersistence (원본: https://github.com/Soyo-Lee/Json-Parsing.git,
+﻿// 반입 출처: Mission1/DataPersistence (원본: https://github.com/Soyo-Lee/Json-Parsing.git,
 // JsonParsing/JsonValue.h). docs/SPEC.md ADR-003 최종 결정 — DataPersistence가 채택한
 // 자체 JsonParsing 라이브러리를 이 저장소(미션2)의 JSON 영속화 계층으로 그대로 반입한다.
 #pragma once

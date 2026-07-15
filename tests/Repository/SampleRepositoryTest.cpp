@@ -1,4 +1,4 @@
-// Phase 1: data/samples.json CRUD 저장소(SampleRepository). JsonFileRepository +
+﻿// Phase 1: data/samples.json CRUD 저장소(SampleRepository). JsonFileRepository +
 // Repository::SampleJson을 조합한 타입 있는 CRUD. 파일 없음/빈 배열/손상 케이스에서
 // 안전하게 처리한다(CLAUDE.md 6절: 손상 픽스처는 커밋된 고정 파일 사용).
 #include <cstdio>

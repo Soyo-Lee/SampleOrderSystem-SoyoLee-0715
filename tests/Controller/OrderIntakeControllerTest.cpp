@@ -1,4 +1,4 @@
-// docs/features/order-intake.md Acceptance Criteria 구현. TDD Red 단계 —
+﻿// docs/features/order-intake.md Acceptance Criteria 구현. TDD Red 단계 —
 // OrderIntakeController.cpp가 구현되기 전에 먼저 작성한다. 시료 ID 검증은
 // Phase 1의 실제 SampleRepository/OrderRepository(임시 파일 기반)를 그대로 쓰고,
 // 콘솔 입출력만 FakeConsoleIO로 대체한다(docs/SPEC.md ADR-002 — 외부 의존성만 대역).

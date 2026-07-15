@@ -1,4 +1,4 @@
-// docs/features/sample-management.md Acceptance Criteria 대응 View. TDD Red
+﻿// docs/features/sample-management.md Acceptance Criteria 대응 View. TDD Red
 // 단계 — SampleManagementView.cpp가 실제 화면을 출력하기 전에 먼저 작성한다.
 #include <gtest/gtest.h>
 

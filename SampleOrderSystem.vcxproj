@@ -113,6 +113,10 @@
     <!-- Phase 2: 시료 관리 (메뉴 배선은 Phase 8에서 연결) -->
     <ClCompile Include="src\View\SampleManagementView.cpp" />
     <ClCompile Include="src\Controller\SampleManagementController.cpp" />
+
+    <!-- Phase 3: 시료 주문(접수) (메뉴 배선은 Phase 8에서 연결) -->
+    <ClCompile Include="src\View\OrderIntakeView.cpp" />
+    <ClCompile Include="src\Controller\OrderIntakeController.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -142,6 +146,10 @@
     <!-- Phase 2: 시료 관리 (메뉴 배선은 Phase 8에서 연결) -->
     <ClInclude Include="src\View\SampleManagementView.h" />
     <ClInclude Include="src\Controller\SampleManagementController.h" />
+
+    <!-- Phase 3: 시료 주문(접수) (메뉴 배선은 Phase 8에서 연결) -->
+    <ClInclude Include="src\View\OrderIntakeView.h" />
+    <ClInclude Include="src\Controller\OrderIntakeController.h" />
   </ItemGroup>
 
   <ItemGroup>

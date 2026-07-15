@@ -172,8 +172,16 @@ PoC(`Mission1/ConsoleMVC`, `Mission1/DataPersistence`, `Mission1/DataMonitor`,
 
 ## Phase 3 — 시료 주문(접수)
 
-- [ ] `docs/features/order-intake.md` 구현: 시료 ID 검증, 주문번호 채번,
+- [x] `docs/features/order-intake.md` 구현: 시료 ID 검증, 주문번호 채번,
       `RESERVED` 상태 생성.
+      - 완료: `src/Controller/OrderIntakeController.h/.cpp` +
+        `src/View/OrderIntakeView.h/.cpp`로 구현. Acceptance Criteria 5개
+        (유효 접수 시 `RESERVED` 주문 생성, 존재하지 않는 시료 ID 거부, 수량
+        0 이하 거부, 주문번호/접수시각 자동 채번, 접수 단계 재고 불변)를
+        전용 테스트 17개로 커버(`NowProvider` 주입으로 접수 시각 결정적
+        테스트, ADR-002 준수). 전체 회귀 141/141 PASS 확인(2026-07-15
+        orchestrator 검증 세션). `MainMenuController` 배선은 Phase 8 범위로
+        보류.
 
 ## Phase 4 — 주문 승인 / 거절
 

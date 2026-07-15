@@ -57,6 +57,7 @@
 | `createdAt` | string(ISO8601) | 예약 접수 시각 |
 | `actualProductionQty` | int (nullable) | 재고 부족 시 실 생산량 = `ceil(부족분 / yield)` |
 | `productionQueuedAt` | string(ISO8601, nullable) | **이 저장소(미션2)에서 추가**: 재고 부족으로 생산 큐에 등록된 시각(`RESERVED`→`PRODUCING` 전이 시각). 즉시 `CONFIRMED`로 처리된 주문은 비어 있음. 상세: `docs/features/lazy-production-progress.md` |
+| `releasedAt` | string(ISO8601, nullable) | **이 저장소(미션2)에서 추가**: 출고 처리 시각(`CONFIRMED`→`RELEASED` 전이 시각). `RELEASED`로 전환되지 않은 주문은 비어 있음. 프로그램 재실행 후에도 값이 남아 재조회 시 활용할 수 있도록 영속화한다. 상세: `docs/features/shipment-release.md` |
 
 ### 2.3 주문 상태 (Order Status)
 

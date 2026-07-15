@@ -16,6 +16,7 @@ Model::Order makeFullOrder() {
     order.createdAt = "2026-07-10T09:00:00";
     order.actualProductionQty = 20;
     order.productionQueuedAt = "2026-07-10T09:05:00";
+    order.releasedAt = "2026-07-15T09:34:02";
     return order;
 }
 
@@ -32,6 +33,7 @@ TEST(OrderJsonTest, ToJsonWritesAllPresentFields) {
     EXPECT_EQ(json["createdAt"].AsString(), "2026-07-10T09:00:00");
     EXPECT_EQ(static_cast<int>(json["actualProductionQty"].AsNumber()), 20);
     EXPECT_EQ(json["productionQueuedAt"].AsString(), "2026-07-10T09:05:00");
+    EXPECT_EQ(json["releasedAt"].AsString(), "2026-07-15T09:34:02");
 }
 
 TEST(OrderJsonTest, ToJsonWritesNullForAbsentOptionalFields) {
@@ -48,6 +50,7 @@ TEST(OrderJsonTest, ToJsonWritesNullForAbsentOptionalFields) {
 
     EXPECT_TRUE(json["actualProductionQty"].IsNull());
     EXPECT_TRUE(json["productionQueuedAt"].IsNull());
+    EXPECT_TRUE(json["releasedAt"].IsNull());
 }
 
 TEST(OrderJsonTest, FromJsonRoundTripsPresentOptionalFields) {
@@ -65,6 +68,8 @@ TEST(OrderJsonTest, FromJsonRoundTripsPresentOptionalFields) {
     EXPECT_EQ(restored.actualProductionQty.value(), 20);
     ASSERT_TRUE(restored.productionQueuedAt.has_value());
     EXPECT_EQ(restored.productionQueuedAt.value(), "2026-07-10T09:05:00");
+    ASSERT_TRUE(restored.releasedAt.has_value());
+    EXPECT_EQ(restored.releasedAt.value(), "2026-07-15T09:34:02");
 }
 
 TEST(OrderJsonTest, FromJsonTreatsNullAsAbsentOptionalFields) {
@@ -77,11 +82,13 @@ TEST(OrderJsonTest, FromJsonTreatsNullAsAbsentOptionalFields) {
     json["createdAt"] = JsonValue("2026-07-13T10:15:00");
     json["actualProductionQty"] = JsonValue(nullptr);
     json["productionQueuedAt"] = JsonValue(nullptr);
+    json["releasedAt"] = JsonValue(nullptr);
 
     Model::Order restored = Repository::orderFromJson(json);
 
     EXPECT_FALSE(restored.actualProductionQty.has_value());
     EXPECT_FALSE(restored.productionQueuedAt.has_value());
+    EXPECT_FALSE(restored.releasedAt.has_value());
 }
 
 TEST(OrderJsonTest, FromJsonUsesDefaultsWhenRequiredFieldsMissing) {
@@ -97,4 +104,5 @@ TEST(OrderJsonTest, FromJsonUsesDefaultsWhenRequiredFieldsMissing) {
     EXPECT_EQ(restored.quantity, 0);
     EXPECT_FALSE(restored.actualProductionQty.has_value());
     EXPECT_FALSE(restored.productionQueuedAt.has_value());
+    EXPECT_FALSE(restored.releasedAt.has_value());
 }

@@ -278,8 +278,34 @@ PoC(`Mission1/ConsoleMVC`, `Mission1/DataPersistence`, `Mission1/DataMonitor`,
 
 ## Phase 6 — 출고 처리
 
-- [ ] `docs/features/shipment-release.md` 구현: `CONFIRMED` 목록 조회, 출고
+- [x] `docs/features/shipment-release.md` 구현: `CONFIRMED` 목록 조회, 출고
       실행 시 `RELEASED` 전환.
+      - 완료: 판정 로직은 `src/Controller/ShipmentReleaseDecision.h/.cpp`
+        (`Controller::decideRelease`, 순수 함수 — I/O 없음)로 구현했다.
+        `CONFIRMED` 주문의 상태만 `RELEASED`로 전환하고 다른 필드는 그대로
+        유지한다. 이 판정을 실제 메뉴 플로우로 묶는 오케스트레이션은
+        `src/Controller/ShipmentReleaseController.h/.cpp`
+        (`ShipmentReleaseController::process`)로 구현했다 —
+        `OrderRepository`/`SampleRepository`에서 `CONFIRMED` 주문만 필터링해
+        목록으로 보여주고(`CONFIRMED`가 아닌 주문은 목록/선택 대상에서 완전히
+        제외), 번호 선택 -> 판정 적용 -> `OrderRepository`에 결과 영속화 ->
+        결과 표시까지의 왕복을 담당한다. 화면 표시는
+        `src/View/ShipmentReleaseView.h/.cpp`가 담당한다(계층 분리:
+        Controller는 입출력 문자열 파싱/조합만, 실제 문구는 View). 출고 처리
+        시각은 `nowProvider`로 주입받아 `Model::Order.releasedAt`(`docs/SPEC.md`
+        2.2절, 이 Phase에서 신규 추가한 공유 모델 필드)에 영속화하고 결과
+        화면에도 동일 값을 표시한다 — 프로그램 재실행 후에도 값이 남아 조회
+        시 활용할 수 있다(production-line의 `productionQueuedAt`과 동일한
+        패턴). 공유 모델(`Order`) 변경이므로 `docs/PLAN.md` "병렬 진행 가이드"
+        2항에 따라 이 필드 추가를 이 커밋에 포함해 베이스에 반영한다 — 다른
+        트랙이 이후 이 브랜치 위로 rebase하면 자동으로 반영된다.
+        GoogleTest(`ShipmentReleaseDecisionTest` 3개, `ShipmentReleaseViewTest`
+        5개, `ShipmentReleaseControllerTest` 4개, `OrderJsonTest`의 `releasedAt`
+        직렬화 검증 포함, 총 12개 신규)로 CONFIRMED 필터링/출고 실행/
+        releasedAt 영속화/잘못된 선택/출고 대상 없음 케이스를 모두 커버했다
+        (전체 회귀 212/212 PASS, MSBuild Debug|x64). `MainMenuController` 배선
+        (실제 메뉴 6번에 연결)은 Phase 8 범위이므로 아직 하지 않았다 — 이
+        Phase는 기능 자체(Controller/View/Domain)만 완성한다.
 
 ## Phase 7 — 모니터링 통합
 

@@ -158,6 +158,14 @@
     <ClCompile Include="tests\Domain\ProductionProgressRecalculatorTest.cpp" />
     <ClCompile Include="tests\Controller\ProductionLineControllerTest.cpp" />
     <ClCompile Include="tests\View\ProductionLineViewTest.cpp" />
+
+    <!-- Phase 6: 출고 처리 (feature/shipment-release) -->
+    <ClCompile Include="src\Controller\ShipmentReleaseDecision.cpp" />
+    <ClCompile Include="tests\Controller\ShipmentReleaseDecisionTest.cpp" />
+    <ClCompile Include="src\View\ShipmentReleaseView.cpp" />
+    <ClCompile Include="tests\View\ShipmentReleaseViewTest.cpp" />
+    <ClCompile Include="src\Controller\ShipmentReleaseController.cpp" />
+    <ClCompile Include="tests\Controller\ShipmentReleaseControllerTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -203,6 +211,11 @@
     <ClInclude Include="src\Domain\ProductionProgressRecalculator.h" />
     <ClInclude Include="src\Controller\ProductionLineController.h" />
     <ClInclude Include="src\View\ProductionLineView.h" />
+
+    <!-- Phase 6: 출고 처리 (feature/shipment-release) -->
+    <ClInclude Include="src\Controller\ShipmentReleaseDecision.h" />
+    <ClInclude Include="src\View\ShipmentReleaseView.h" />
+    <ClInclude Include="src\Controller\ShipmentReleaseController.h" />
   </ItemGroup>
 
   <ItemGroup>

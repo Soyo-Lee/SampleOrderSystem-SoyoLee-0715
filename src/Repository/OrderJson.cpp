@@ -53,6 +53,7 @@ JsonValue toJson(const Model::Order& order) {
         order.actualProductionQty.has_value() ? JsonValue(order.actualProductionQty.value()) : JsonValue(nullptr);
     json["productionQueuedAt"] =
         order.productionQueuedAt.has_value() ? JsonValue(order.productionQueuedAt.value()) : JsonValue(nullptr);
+    json["releasedAt"] = order.releasedAt.has_value() ? JsonValue(order.releasedAt.value()) : JsonValue(nullptr);
     return json;
 }
 
@@ -66,6 +67,7 @@ Model::Order orderFromJson(const JsonValue& json) {
     order.createdAt = readString(json, "createdAt", "");
     order.actualProductionQty = readOptionalInt(json, "actualProductionQty");
     order.productionQueuedAt = readOptionalString(json, "productionQueuedAt");
+    order.releasedAt = readOptionalString(json, "releasedAt");
     return order;
 }
 

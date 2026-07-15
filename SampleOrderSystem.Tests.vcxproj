@@ -174,12 +174,15 @@
     <ClCompile Include="tests\Controller\MonitoringControllerTest.cpp" />
 
     <!-- Phase 9: 코드 스멜 정리 - 정수 파싱 관용구 통합 -->
+    <ClCompile Include="src\Controller\MenuInput.cpp" />
     <ClCompile Include="tests\Controller\MenuInputTest.cpp" />
 
     <!-- Phase 9: 코드 스멜 정리 - findSampleName 통합 -->
+    <ClCompile Include="src\View\SampleLookup.cpp" />
     <ClCompile Include="tests\View\SampleLookupTest.cpp" />
 
     <!-- Phase 9: 코드 스멜 정리 - filterByStatus 통합 -->
+    <ClCompile Include="src\Model\OrderFilter.cpp" />
     <ClCompile Include="tests\Model\OrderFilterTest.cpp" />
   </ItemGroup>
   <ItemGroup>

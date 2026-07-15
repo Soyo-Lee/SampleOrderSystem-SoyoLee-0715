@@ -309,11 +309,31 @@ PoC(`Mission1/ConsoleMVC`, `Mission1/DataPersistence`, `Mission1/DataMonitor`,
 
 ## Phase 7 — 모니터링 통합
 
-- [ ] `docs/features/monitoring.md` 구현: 상태별 주문 집계(REJECTED 제외),
+- [x] `docs/features/monitoring.md` 구현: 상태별 주문 집계(REJECTED 제외),
       시료별 재고 상태(여유/부족/고갈) + 여유율 계산.
-- [ ] Phase 0에서 이식한 `Mission1/DataMonitor` 로직이 실제 애플리케이션
+      - 완료: Phase 0에서 이미 이식된 `Aggregator::summarizeOrderStatus`/
+        `Aggregator::evaluateStockStatus`(순수 집계/판정 로직, REJECTED 제외
+        규칙과 여유율 계산식 포함)를 재구현하지 않고 그대로 재사용해,
+        `src/View/MonitoringView.h/.cpp` + `src/Controller/
+        MonitoringController.h/.cpp`로 실제 모니터링 메뉴 Controller/View를
+        배선했다. `MonitoringController::process()`는 `OrderRepository`/
+        `SampleRepository`에서 매번 새로 `findAll()`을 호출한 뒤 Aggregator
+        순수 함수에 그대로 넘기고, 결과를 `MonitoringView`가 표시한다(계층
+        분리: Controller는 조합만, 집계/판정 로직은 Aggregator, 화면 문구는
+        View). `MonitoringViewTest`(4개)/`MonitoringControllerTest`(4개, 실제
+        `OrderRepository`/`SampleRepository` fixture로 검증 - ADR-002 준수)로
+        상태별 건수 표시, 데이터 없음/0건 처리, 재고 상태·여유율 표시, 저장소
+        변경 후 재조회 시 최신 값 반영을 모두 커버했다. `MainMenuController`
+        배선(실제 메뉴 4번에 연결)은 Phase 8 범위이므로 하지 않았다.
+- [x] Phase 0에서 이식한 `Mission1/DataMonitor` 로직이 실제 애플리케이션
       데이터(다른 메뉴가 만든 `data/*.json` 변경분)에 대해 정확히 동작하는지
       확인.
+      - 완료: `MonitoringControllerTest.ReflectsLatestDataAfterRepositoryChange`
+        가 `OrderRepository::update()`로 주문 상태를 바꾼 뒤(RESERVED ->
+        RELEASED) `MonitoringController::process()`를 재호출하면 상태별
+        건수가 즉시 최신 값으로 바뀌어 표시됨을 확인했다(캐싱 없이 매 호출마다
+        저장소를 다시 읽으므로 다른 메뉴의 변경분이 그대로 반영된다). 전체
+        회귀 191/191 PASS 확인(MSBuild Debug|x64, 2026-07-15).
 
 ## 병렬 진행 가이드 (Phase 2~7)
 

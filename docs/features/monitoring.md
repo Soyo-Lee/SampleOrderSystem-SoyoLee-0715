@@ -54,11 +54,18 @@ SiC 파워기판-6인치     30 ea   부족     6%
 
 ## Acceptance Criteria
 
-- [ ] 각 상태별 건수가 정확히 집계된다.
-- [ ] REJECTED 주문이 있어도 집계 합계에 포함되지 않는다.
-- [ ] 재고 0인 시료는 항상 "고갈"로 표시된다.
-- [ ] 재고는 있으나 미출고 수요를 못 채우는 시료는 "부족"으로 표시된다.
-- [ ] 그 외는 "여유"로 표시된다.
-- [ ] 데이터가 없거나 비어 있어도 예외 없이 "데이터 없음"/0건으로 표시된다.
-- [ ] 주문 접수/승인/거절/생산완료/출고 등으로 데이터가 바뀐 뒤 재조회하면
+- [x] 각 상태별 건수가 정확히 집계된다.
+- [x] REJECTED 주문이 있어도 집계 합계에 포함되지 않는다.
+- [x] 재고 0인 시료는 항상 "고갈"로 표시된다.
+- [x] 재고는 있으나 미출고 수요를 못 채우는 시료는 "부족"으로 표시된다.
+- [x] 그 외는 "여유"로 표시된다.
+- [x] 데이터가 없거나 비어 있어도 예외 없이 "데이터 없음"/0건으로 표시된다.
+- [x] 주문 접수/승인/거절/생산완료/출고 등으로 데이터가 바뀐 뒤 재조회하면
       최신 값이 반영된다.
+
+(구현: `src/View/MonitoringView.h/.cpp`, `src/Controller/
+MonitoringController.h/.cpp` — Phase 0에서 이식된 `Aggregator::
+summarizeOrderStatus`/`Aggregator::evaluateStockStatus` 순수 로직을 그대로
+재사용해 배선했다. 테스트: `tests/View/MonitoringViewTest.cpp`,
+`tests/Controller/MonitoringControllerTest.cpp`. `MainMenuController` 배선은
+`docs/PLAN.md` Phase 8 범위로 보류.)

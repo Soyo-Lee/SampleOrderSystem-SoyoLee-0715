@@ -166,6 +166,12 @@
     <ClCompile Include="tests\View\ShipmentReleaseViewTest.cpp" />
     <ClCompile Include="src\Controller\ShipmentReleaseController.cpp" />
     <ClCompile Include="tests\Controller\ShipmentReleaseControllerTest.cpp" />
+
+    <!-- Phase 7: 모니터링 통합 (feature/monitoring) -->
+    <ClCompile Include="src\View\MonitoringView.cpp" />
+    <ClCompile Include="tests\View\MonitoringViewTest.cpp" />
+    <ClCompile Include="src\Controller\MonitoringController.cpp" />
+    <ClCompile Include="tests\Controller\MonitoringControllerTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -216,6 +222,10 @@
     <ClInclude Include="src\Controller\ShipmentReleaseDecision.h" />
     <ClInclude Include="src\View\ShipmentReleaseView.h" />
     <ClInclude Include="src\Controller\ShipmentReleaseController.h" />
+
+    <!-- Phase 7: 모니터링 통합 (feature/monitoring) -->
+    <ClInclude Include="src\View\MonitoringView.h" />
+    <ClInclude Include="src\Controller\MonitoringController.h" />
   </ItemGroup>
 
   <ItemGroup>

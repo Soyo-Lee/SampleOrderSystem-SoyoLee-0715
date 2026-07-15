@@ -19,6 +19,10 @@ struct Order {
     // 재고 부족으로 생산 큐에 등록된 시각(RESERVED->PRODUCING 전이 시각).
     // 즉시 CONFIRMED로 처리된 주문은 값이 없다(docs/features/lazy-production-progress.md).
     std::optional<std::string> productionQueuedAt;
+
+    // 출고 처리(CONFIRMED->RELEASED 전이) 시각. RELEASED로 전환되지 않은
+    // 주문은 값이 없다(docs/features/shipment-release.md).
+    std::optional<std::string> releasedAt;
 };
 
 }  // namespace Model

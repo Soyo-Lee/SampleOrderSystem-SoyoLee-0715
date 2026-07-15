@@ -10,20 +10,6 @@ namespace Controller {
 
 namespace {
 
-bool tryParseMenuNumber(const std::string& raw, int& outValue) {
-    try {
-        std::size_t consumed = 0;
-        const int parsed = std::stoi(raw, &consumed);
-        if (consumed != raw.size()) {
-            return false;
-        }
-        outValue = parsed;
-        return true;
-    } catch (const std::exception&) {
-        return false;
-    }
-}
-
 // 빈 문자열이면 std::nullopt, 그렇지 않으면 전체 문자열이 소비되는 경우에만 값을
 // 반환한다(예: "1.0x" 같은 부분 파싱은 실패로 취급).
 std::optional<double> tryParseDouble(const std::string& raw) {
@@ -99,12 +85,12 @@ void SampleManagementController::run() {
 
 SampleManagementController::MenuChoice SampleManagementController::parseMenuChoice(
     const std::string& rawInput) const {
-    int parsed = 0;
-    if (!tryParseMenuNumber(rawInput, parsed)) {
+    const auto parsed = tryParseInt(rawInput);
+    if (!parsed.has_value()) {
         return MenuChoice::INVALID;
     }
 
-    switch (parsed) {
+    switch (*parsed) {
         case 1: return MenuChoice::REGISTER;
         case 2: return MenuChoice::LIST;
         case 3: return MenuChoice::SEARCH;

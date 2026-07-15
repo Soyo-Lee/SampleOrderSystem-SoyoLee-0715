@@ -160,9 +160,15 @@ PoC(`Mission1/ConsoleMVC`, `Mission1/DataPersistence`, `Mission1/DataMonitor`,
 
 ## Phase 2 — 시료 관리
 
-- [ ] `docs/features/sample-management.md` Acceptance Criteria 구현: 시료 등록,
+- [x] `docs/features/sample-management.md` Acceptance Criteria 구현: 시료 등록,
       목록 조회(+재고 표시), 이름 검색.
-- [ ] Controller/View 계층에서 실제 메뉴로 노출.
+      - 완료: `src/Controller/SampleManagementController.h/.cpp` +
+        `src/View/SampleManagementView.h/.cpp`로 구현. Red(`2b79a5a`) →
+        Green(`1f1cebf`) → Refactor(`2745e73`) 커밋 이력 확인(2026-07-15
+        orchestrator 검증 세션, spec-check/code-reviewer/document-checker
+        3종 모두 확인 완료).
+- [ ] Controller/View 계층에서 실제 메뉴로 노출(`MainMenuController` 배선은
+      Phase 8 범위 — 이 트랙에서는 보류).
 
 ## Phase 3 — 시료 주문(접수)
 

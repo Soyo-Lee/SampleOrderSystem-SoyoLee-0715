@@ -232,16 +232,49 @@ PoC(`Mission1/ConsoleMVC`, `Mission1/DataPersistence`, `Mission1/DataMonitor`,
 
 ## Phase 5 — 생산 라인
 
-- [ ] `docs/features/production-line.md` 구현: FIFO 생산 큐 조회, 생산 진행
+- [x] `docs/features/production-line.md` 구현: FIFO 생산 큐 조회, 생산 진행
       표시, 생산 완료 시 `PRODUCING` → `CONFIRMED` 전환 및 재고 갱신.
-- [ ] `docs/features/lazy-production-progress.md` 구현: `productionQueuedAt`
+      - 완료: `src/Controller/ProductionLineController.h/.cpp`가
+        `Repository::OrderRepository`/`Repository::SampleRepository`에서 읽어
+        `Aggregator::deriveProductionQueue()`로 `PRODUCING` 큐(FIFO)를 뽑고,
+        `Domain::recalculateProductionProgress()`로 재계산한 뒤 완료 전환분(상태
+        `CONFIRMED` 전환 + 재고 반영)을 저장소에 다시 쓴다.
+        `src/View/ProductionLineView.h/.cpp`가 "현재 처리 중 1건 + 대기 중
+        목록(FIFO)"을 표시하고, 큐가 비어 있으면 `showEmptyQueue()`로
+        "생산 대기 없음"을 안전하게 표시한다. 실 생산량/실 생산 시간은 Phase
+        1의 공유 함수(`Domain::calculateProductionPlan`)를 그대로 재사용한다
+        (이 Phase에서 새로 만들지 않음). 실제 시스템 시계 호출(`std::chrono::
+        system_clock::now()`)은 `ProductionLineController::run()`에서만
+        이루어진다. `MainMenuController` 배선은 Phase 8 범위라 손대지 않았다.
+- [x] `docs/features/lazy-production-progress.md` 구현: `productionQueuedAt`
       기록(Phase 4의 승인 로직과 연계) + "현재 시각"을 파라미터로 받는 순수
       재계산 함수(백그라운드 타이머 없음). 프로그램 시작 시/생산 라인·모니터링
       메뉴 진입 시 재계산을 트리거하도록 연결한다.
-- [ ] Unit Test: 고정된 "현재 시각" 값을 주입해 (a) 완료 시각을 지난 주문의
+      - 완료: `src/Domain/TimeUtil.h/.cpp`(ISO8601 문자열 <-> `time_point` 순수
+        변환, UTC 고정, 시스템 시계 미호출)와
+        `src/Domain/ProductionProgressRecalculator.h/.cpp`
+        (`recalculateProductionProgress`, 순수 함수 - "현재 시각"을 파라미터로
+        받음)로 구현. `productionQueuedAt` 기록 자체(승인 로직, Phase 4)는 이
+        트랙 범위가 아니므로 손대지 않았다 — 병렬 진행 가이드대로 "그 필드가
+        채워져 있다고 가정"한 상태로 개발·테스트했다. 재계산 트리거 연결은
+        `ProductionLineController::run()`이 호출될 때마다 실행되는 것으로
+        구현했다(프로그램 시작 시/모니터링 메뉴 진입 시 연결은 Phase 8의
+        `MainMenuController` 배선 범위).
+- [x] Unit Test: 고정된 "현재 시각" 값을 주입해 (a) 완료 시각을 지난 주문의
       자동 전환+재고 반영, (b) 아직 진행 중인 주문의 진행률/예상 완료 시각
       계산, (c) 여러 건이 한 번에 완료 처리되는 케이스(프로그램을 오래 꺼둔
       경우)를 각각 검증한다.
+      - 완료: `tests/Domain/ProductionProgressRecalculatorTest.cpp`에 (a)
+        `TransitionsToConfirmedAndAddsStockWhenCompletionTimeHasPassed`, (b)
+        `StillProducingOrderReportsProgressAndExpectedCompletion`, (c)
+        `MultipleOrdersCompleteAtOnceAfterLongDowntimeInFifoOrder`를 각각
+        구현했고, 추가로 클램프/FIFO 시작 시각 보정/방어적 스킵 케이스까지
+        총 7개 테스트로 검증(고정 `time_point`만 주입, 시스템 시계 미호출).
+        `tests/Domain/TimeUtilTest.cpp`(4개), `tests/View/
+        ProductionLineViewTest.cpp`(3개), `tests/Controller/
+        ProductionLineControllerTest.cpp`(3개, 실제 `OrderRepository`/
+        `SampleRepository` 파일 기반 통합 테스트)도 함께 구현. 전체 회귀
+        141/141 PASS 확인(MSBuild Debug|x64 빌드).
 
 ## Phase 6 — 출고 처리
 

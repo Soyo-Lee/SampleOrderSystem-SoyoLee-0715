@@ -38,6 +38,7 @@
   - [`order-intake.md`](./docs/features/order-intake.md)
   - [`order-approval-rejection.md`](./docs/features/order-approval-rejection.md)
   - [`production-line.md`](./docs/features/production-line.md)
+  - [`lazy-production-progress.md`](./docs/features/lazy-production-progress.md)
   - [`shipment-release.md`](./docs/features/shipment-release.md)
   - [`monitoring.md`](./docs/features/monitoring.md)
 - [`docs/SPEC.md`](./docs/SPEC.md) — Mission1 공유 상위 설계 문서(도메인 모델, ADR)

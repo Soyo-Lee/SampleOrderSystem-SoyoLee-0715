@@ -117,6 +117,12 @@
     <!-- Phase 3: 시료 주문(접수) (메뉴 배선은 Phase 8에서 연결) -->
     <ClCompile Include="src\View\OrderIntakeView.cpp" />
     <ClCompile Include="src\Controller\OrderIntakeController.cpp" />
+
+    <!-- Phase 5: 생산 라인 + Lazy 재계산 -->
+    <ClCompile Include="src\Domain\TimeUtil.cpp" />
+    <ClCompile Include="src\Domain\ProductionProgressRecalculator.cpp" />
+    <ClCompile Include="src\Controller\ProductionLineController.cpp" />
+    <ClCompile Include="src\View\ProductionLineView.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -150,6 +156,12 @@
     <!-- Phase 3: 시료 주문(접수) (메뉴 배선은 Phase 8에서 연결) -->
     <ClInclude Include="src\View\OrderIntakeView.h" />
     <ClInclude Include="src\Controller\OrderIntakeController.h" />
+
+    <!-- Phase 5: 생산 라인 + Lazy 재계산 -->
+    <ClInclude Include="src\Domain\TimeUtil.h" />
+    <ClInclude Include="src\Domain\ProductionProgressRecalculator.h" />
+    <ClInclude Include="src\Controller\ProductionLineController.h" />
+    <ClInclude Include="src\View\ProductionLineView.h" />
   </ItemGroup>
 
   <ItemGroup>

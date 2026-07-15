@@ -6,7 +6,7 @@
     "quantity": 5,
     "status": "CONFIRMED",
     "createdAt": "2026-07-10T09:00:00",
-    "actualProductionQty": 0,
+    "actualProductionQty": null,
     "productionQueuedAt": null
   },
   {
@@ -26,7 +26,7 @@
     "quantity": 3,
     "status": "RESERVED",
     "createdAt": "2026-07-13T10:15:00",
-    "actualProductionQty": 0,
+    "actualProductionQty": null,
     "productionQueuedAt": null
   },
   {
@@ -36,7 +36,7 @@
     "quantity": 2,
     "status": "RELEASED",
     "createdAt": "2026-07-09T08:00:00",
-    "actualProductionQty": 0,
+    "actualProductionQty": null,
     "productionQueuedAt": null
   },
   {
@@ -46,7 +46,7 @@
     "quantity": 100,
     "status": "REJECTED",
     "createdAt": "2026-07-08T11:00:00",
-    "actualProductionQty": 0,
+    "actualProductionQty": null,
     "productionQueuedAt": null
   }
 ]

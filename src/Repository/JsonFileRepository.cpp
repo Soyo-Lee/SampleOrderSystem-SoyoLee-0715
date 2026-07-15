@@ -25,12 +25,29 @@ JsonFileRepository::JsonFileRepository(string filePath, string idField)
 void JsonFileRepository::Load()
 {
     ifstream existing(filePath_, ios::binary);
-    if (existing)
+    if (!existing)
+    {
+        // 파일 없음: 안전한 기본값(빈 배열)으로 시작한다.
+        records_ = JsonValue::MakeArray();
+        return;
+    }
+
+    try
     {
         records_ = JsonParser::ParseFile(filePath_);
     }
-    else
+    catch (const exception&)
     {
+        // 손상된 JSON(파싱 실패): 예외를 전파하는 대신 빈 배열로 안전하게 시작한다
+        // (docs/PLAN.md Phase 1 "파일 없음/빈 배열/손상 케이스에서 안전하게 처리",
+        // Mission1 DataPersistence/DataMonitor가 확립한 방어적 패턴).
+        records_ = JsonValue::MakeArray();
+    }
+
+    if (!records_.IsArray())
+    {
+        // 최상위가 배열이 아닌 경우(예: 손상되어 단일 Object만 남은 경우)도
+        // 안전하게 빈 배열로 취급한다.
         records_ = JsonValue::MakeArray();
     }
 }

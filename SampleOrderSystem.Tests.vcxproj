@@ -112,6 +112,22 @@
     <ClCompile Include="tests\Aggregator\StockStatusTest.cpp" />
     <ClCompile Include="tests\View\MainMenuViewTest.cpp" />
     <ClCompile Include="tests\Controller\MainMenuControllerTest.cpp" />
+
+    <!-- Phase 1: 도메인 모델 + 영속성 -->
+    <ClCompile Include="src\Model\OrderStatus.cpp" />
+    <ClCompile Include="src\Repository\SampleJson.cpp" />
+    <ClCompile Include="src\Repository\OrderJson.cpp" />
+    <ClCompile Include="src\Repository\SampleRepository.cpp" />
+    <ClCompile Include="src\Repository\OrderRepository.cpp" />
+    <ClCompile Include="src\Aggregator\ProductionQueue.cpp" />
+    <ClCompile Include="src\Domain\ProductionCalculator.cpp" />
+    <ClCompile Include="tests\Model\OrderStatusTest.cpp" />
+    <ClCompile Include="tests\Repository\SampleJsonTest.cpp" />
+    <ClCompile Include="tests\Repository\OrderJsonTest.cpp" />
+    <ClCompile Include="tests\Repository\SampleRepositoryTest.cpp" />
+    <ClCompile Include="tests\Repository\OrderRepositoryTest.cpp" />
+    <ClCompile Include="tests\Aggregator\ProductionQueueTest.cpp" />
+    <ClCompile Include="tests\Domain\ProductionCalculatorTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -129,6 +145,15 @@
     <ClInclude Include="src\Aggregator\OrderStatusSummary.h" />
     <ClInclude Include="src\Aggregator\StockStatus.h" />
     <ClInclude Include="tests\TestSupport\FakeConsoleIO.h" />
+
+    <!-- Phase 1: 도메인 모델 + 영속성 -->
+    <ClInclude Include="src\Model\OrderStatus.h" />
+    <ClInclude Include="src\Repository\SampleJson.h" />
+    <ClInclude Include="src\Repository\OrderJson.h" />
+    <ClInclude Include="src\Repository\SampleRepository.h" />
+    <ClInclude Include="src\Repository\OrderRepository.h" />
+    <ClInclude Include="src\Aggregator\ProductionQueue.h" />
+    <ClInclude Include="src\Domain\ProductionCalculator.h" />
   </ItemGroup>
 
   <ItemGroup>
@@ -147,5 +172,13 @@
       <DataFiles Include="$(ProjectDir)data\**\*.*" />
     </ItemGroup>
     <Copy SourceFiles="@(DataFiles)" DestinationFolder="$(OutDir)data\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(DataFiles)' != ''" />
+  </Target>
+
+  <!-- 손상/누락 케이스 재현용 커밋된 고정 픽스처(CLAUDE.md 6절)를 실행 파일 옆에 복사 -->
+  <Target Name="CopyTestDataFixtures" AfterTargets="Build">
+    <ItemGroup>
+      <TestDataFiles Include="$(ProjectDir)tests\test_data\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TestDataFiles)" DestinationFolder="$(OutDir)test_data\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(TestDataFiles)' != ''" />
   </Target>
 </Project>

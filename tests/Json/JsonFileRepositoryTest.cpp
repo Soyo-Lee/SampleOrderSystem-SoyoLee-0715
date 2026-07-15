@@ -3,6 +3,7 @@
 #include "Repository/JsonFileRepository.h"
 
 #include <cstdio>
+#include <memory>
 #include <gtest/gtest.h>
 
 using std::remove;
@@ -25,6 +26,22 @@ protected:
 TEST_F(JsonFileRepositoryTest, StartsEmptyWhenFileDoesNotExist)
 {
     JsonFileRepository repo(path_);
+    EXPECT_EQ(repo.ReadAll().size(), 0u);
+}
+
+// Phase 1: docs/PLAN.md "파일 없음/빈 배열/손상 케이스에서 안전하게 처리" 요구사항.
+// 손상 픽스처는 CLAUDE.md 6절에 따라 런타임 임시 파일이 아닌 커밋된 고정 파일을 쓴다.
+TEST_F(JsonFileRepositoryTest, StartsEmptyWhenFileContentIsCorruptedInsteadOfThrowing)
+{
+    std::unique_ptr<JsonFileRepository> repo;
+    EXPECT_NO_THROW(repo = std::make_unique<JsonFileRepository>("test_data/corrupted_samples.json"));
+    ASSERT_NE(repo, nullptr);
+    EXPECT_EQ(repo->ReadAll().size(), 0u);
+}
+
+TEST_F(JsonFileRepositoryTest, StartsEmptyWhenFileContainsEmptyArray)
+{
+    JsonFileRepository repo("test_data/empty_array.json");
     EXPECT_EQ(repo.ReadAll().size(), 0u);
 }
 

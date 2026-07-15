@@ -100,6 +100,15 @@
     <ClCompile Include="src\Repository\JsonFileRepository.cpp" />
     <ClCompile Include="src\Aggregator\OrderStatusSummary.cpp" />
     <ClCompile Include="src\Aggregator\StockStatus.cpp" />
+
+    <!-- Phase 1: 도메인 모델 + 영속성 -->
+    <ClCompile Include="src\Model\OrderStatus.cpp" />
+    <ClCompile Include="src\Repository\SampleJson.cpp" />
+    <ClCompile Include="src\Repository\OrderJson.cpp" />
+    <ClCompile Include="src\Repository\SampleRepository.cpp" />
+    <ClCompile Include="src\Repository\OrderRepository.cpp" />
+    <ClCompile Include="src\Aggregator\ProductionQueue.cpp" />
+    <ClCompile Include="src\Domain\ProductionCalculator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -116,6 +125,15 @@
     <ClInclude Include="src\Repository\JsonFileRepository.h" />
     <ClInclude Include="src\Aggregator\OrderStatusSummary.h" />
     <ClInclude Include="src\Aggregator\StockStatus.h" />
+
+    <!-- Phase 1: 도메인 모델 + 영속성 -->
+    <ClInclude Include="src\Model\OrderStatus.h" />
+    <ClInclude Include="src\Repository\SampleJson.h" />
+    <ClInclude Include="src\Repository\OrderJson.h" />
+    <ClInclude Include="src\Repository\SampleRepository.h" />
+    <ClInclude Include="src\Repository\OrderRepository.h" />
+    <ClInclude Include="src\Aggregator\ProductionQueue.h" />
+    <ClInclude Include="src\Domain\ProductionCalculator.h" />
   </ItemGroup>
 
   <ItemGroup>

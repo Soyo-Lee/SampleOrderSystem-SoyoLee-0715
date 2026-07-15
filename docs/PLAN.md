@@ -111,22 +111,52 @@ PoC(`Mission1/ConsoleMVC`, `Mission1/DataPersistence`, `Mission1/DataMonitor`,
 
 ## Phase 1 — 도메인 모델 + 영속성 (TDD 필수)
 
-- [ ] `Sample`/`Order`/`OrderStatus`(`docs/SPEC.md` 2절, `productionQueuedAt`
+- [x] `Sample`/`Order`/`OrderStatus`(`docs/SPEC.md` 2절, `productionQueuedAt`
       포함) 모델 구현 및 JSON 직렬화/역직렬화. **이 Phase 완료 시점에 필드 구성을
       확정(freeze)한다** — Phase 2 이후 여러 작업을 병렬로 진행할 계획이라면(아래
       "병렬 진행 가이드" 참고) 이 구조체가 공통 기준선이므로 이후 임의로 필드를
       추가/변경하지 않는다.
-- [ ] `data/samples.json`, `data/orders.json` CRUD 저장소 완성(파일 없음/빈
+      - 완료: `src/Model/Sample.h`/`src/Model/Order.h`는 Phase 0에서 이미
+        `productionQueuedAt`을 포함해 이식돼 있었다(확인 결과 필드 누락 없음 —
+        추가 보강 불필요). `Order::status`는 Aggregator(Phase 0에서 이식된
+        `OrderStatusSummary`/`StockStatus`)가 이미 문자열 비교로 구현돼 있어
+        하위 호환을 위해 C++ `enum class`로 바꾸지 않고, 유효 상태 문자열
+        5종(`RESERVED`/`REJECTED`/`PRODUCING`/`CONFIRMED`/`RELEASED`)을
+        `src/Model/OrderStatus.h`(`Model::OrderStatus` 네임스페이스 상수 +
+        `isValid()`)로 고정(freeze)했다. JSON 직렬화/역직렬화는
+        `src/Repository/SampleJson.h/.cpp`, `src/Repository/OrderJson.h/.cpp`로
+        구현(옵셔널 필드는 JSON `null` 왕복, 누락 필드는 예외 없이 기본값).
+- [x] `data/samples.json`, `data/orders.json` CRUD 저장소 완성(파일 없음/빈
       배열/손상 케이스에서 안전하게 처리).
-- [ ] 생산 큐는 별도 파일 없이 `PRODUCING` 상태 `Order`의 파생 뷰로 구현
+      - 완료: `src/Repository/SampleRepository.h/.cpp`(idField="id"),
+        `src/Repository/OrderRepository.h/.cpp`(idField="orderId")를
+        `JsonFileRepository` + `SampleJson`/`OrderJson` 조합으로 구현했다.
+        Phase 0 지연 검토에서 발견한 문제를 이 Phase에서 함께 반영: 기존
+        `JsonFileRepository::Load()`는 손상된 JSON 파일을 만나면 예외를
+        전파했는데(`data/*.json`이 손상됐을 때 앱 전체가 죽는 문제), 이제
+        파싱 실패/최상위가 배열이 아닌 경우 모두 빈 배열로 안전하게 시작하도록
+        수정했다(`CLAUDE.md` 6절에 따라 손상 픽스처는 런타임 임시 파일이 아닌
+        커밋된 고정 파일 `tests/test_data/corrupted_samples.json`,
+        `tests/test_data/corrupted_orders.json`, `tests/test_data/empty_array.json`
+        사용).
+- [x] 생산 큐는 별도 파일 없이 `PRODUCING` 상태 `Order`의 파생 뷰로 구현
       (`docs/SPEC.md` 2.4).
-- [ ] **공유 순수 함수(도메인 유틸)**: 실 생산량 계산(`ceil(부족분 / yield)`)과
+      - 완료: `src/Aggregator/ProductionQueue.h/.cpp`(`deriveProductionQueue`)로
+        구현. `PRODUCING` 상태만 필터링하고 `productionQueuedAt` 오름차순(FIFO)으로
+        정렬하는 순수 함수다.
+- [x] **공유 순수 함수(도메인 유틸)**: 실 생산량 계산(`ceil(부족분 / yield)`)과
       총 생산 시간 계산(`avgProductionTimeMin * 실 생산량`)을 Phase 4/5가 각자
       다시 구현하지 않고 공통으로 가져다 쓸 수 있도록 이 Phase에서 먼저
       구현·테스트한다(예: `src/Domain/ProductionCalculator`). Phase 4(승인 시
       생산량 확정)와 Phase 5(생산 큐 진행 계산)가 이 함수를 공유하므로, 두 Phase가
       서로의 완료를 기다리지 않고 병렬로 진행하려면 이 함수가 Phase 1에서 먼저
       나와 있어야 한다.
+      - 완료: `src/Domain/ProductionCalculator.h/.cpp`(`Domain::calculateProductionPlan`)로
+        구현. 입력은 `quantity`/`stockQty`/`yield`/`avgProductionTimeMin`,
+        출력은 `ProductionPlan{actualProductionQty, totalProductionTimeMin}`.
+        기존 `src/Aggregator/`(모니터링 전용 집계)와 구분해 Phase 4/5가 재사용할
+        범용 도메인 계산은 새 `src/Domain/` 폴더에 배치했다(PLAN이 제시한 두
+        옵션 중 전자를 채택).
 
 ## Phase 2 — 시료 관리
 

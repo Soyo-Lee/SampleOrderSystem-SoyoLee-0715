@@ -1,32 +1,14 @@
-// 1. 대응 헤더
+﻿// 1. 대응 헤더
 #include "MainMenuController.h"
 
 // 2. 표준 라이브러리
-#include <exception>
 #include <ios>
 
 // 3. 프로젝트 헤더
 #include "Aggregator/OrderStatusSummary.h"
+#include "Controller/MenuInput.h"
 
 namespace Controller {
-
-namespace {
-
-bool tryParseMenuNumber(const std::string& raw, int& outValue) {
-    try {
-        std::size_t consumed = 0;
-        const int parsed = std::stoi(raw, &consumed);
-        if (consumed != raw.size()) {
-            return false;
-        }
-        outValue = parsed;
-        return true;
-    } catch (const std::exception&) {
-        return false;
-    }
-}
-
-}  // namespace
 
 MainMenuController::MainMenuController(View::MainMenuView& view, View::IConsoleIO& io,
     Repository::SampleRepository& sampleRepository, Repository::OrderRepository& orderRepository, NowProvider nowProvider)
@@ -101,12 +83,12 @@ void MainMenuController::run() {
 }
 
 MainMenuController::MenuChoice MainMenuController::parseMenuChoice(const std::string& rawInput) const {
-    int parsed = 0;
-    if (!tryParseMenuNumber(rawInput, parsed)) {
+    const auto parsed = tryParseInt(rawInput);
+    if (!parsed.has_value()) {
         return MenuChoice::INVALID;
     }
 
-    switch (parsed) {
+    switch (parsed.value()) {
         case 1: return MenuChoice::SAMPLE_MANAGEMENT;
         case 2: return MenuChoice::ORDER_INTAKE;
         case 3: return MenuChoice::APPROVAL_REJECTION;

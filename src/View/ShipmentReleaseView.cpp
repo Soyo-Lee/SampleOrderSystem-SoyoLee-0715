@@ -1,4 +1,4 @@
-// 1. 대응 헤더
+﻿// 1. 대응 헤더
 #include "ShipmentReleaseView.h"
 
 // 2. 표준 라이브러리
@@ -6,22 +6,9 @@
 
 // 3. 프로젝트 헤더
 #include "Model/OrderStatus.h"
+#include "SampleLookup.h"
 
 namespace View {
-
-namespace {
-
-// orders와 대응하는 시료명을 찾는다. 없으면 "(알 수 없는 시료)"로 표시한다.
-std::string findSampleName(const std::vector<Model::Sample>& samples, const std::string& sampleId) {
-    for (const auto& sample : samples) {
-        if (sample.id == sampleId) {
-            return sample.name;
-        }
-    }
-    return "(알 수 없는 시료)";
-}
-
-}  // namespace
 
 ShipmentReleaseView::ShipmentReleaseView(IConsoleIO& io) : io_(io) {
 }

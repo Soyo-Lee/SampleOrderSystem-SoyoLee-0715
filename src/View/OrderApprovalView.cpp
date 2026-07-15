@@ -1,4 +1,4 @@
-// 1. 대응 헤더
+﻿// 1. 대응 헤더
 #include "OrderApprovalView.h"
 
 // 2. 표준 라이브러리
@@ -6,22 +6,9 @@
 
 // 3. 프로젝트 헤더
 #include "Model/OrderStatus.h"
+#include "SampleLookup.h"
 
 namespace View {
-
-namespace {
-
-// orders와 대응하는 시료명을 찾는다. 없으면 "(알 수 없는 시료)"로 표시한다.
-std::string findSampleName(const std::vector<Model::Sample>& samples, const std::string& sampleId) {
-    for (const auto& sample : samples) {
-        if (sample.id == sampleId) {
-            return sample.name;
-        }
-    }
-    return "(알 수 없는 시료)";
-}
-
-}  // namespace
 
 OrderApprovalView::OrderApprovalView(IConsoleIO& io) : io_(io) {
 }
@@ -61,14 +48,13 @@ void OrderApprovalView::showSufficientStock(const std::string& sampleName, int s
     io_.write(out.str());
 }
 
-void OrderApprovalView::showInsufficientStock(const std::string& sampleName, int stockQty, int quantity, int shortageQty,
-    int actualProductionQty, double totalProductionTimeMin) {
+void OrderApprovalView::showInsufficientStock(const InsufficientStockDisplay& display) {
     std::ostringstream out;
     out << "재고 확인 중...\n"
-        << "시료      " << sampleName << "   현재 재고 " << stockQty << " ea\n"
-        << "주문 수량 " << quantity << " ea             부족분 " << shortageQty << " ea <- 이 수량만 생산\n\n"
-        << "재고 부족. 부족분 " << shortageQty << " ea 승인하시겠습니까? (실생산량 " << actualProductionQty << " ea / "
-        << totalProductionTimeMin << " min)\n";
+        << "시료      " << display.sampleName << "   현재 재고 " << display.stockQty << " ea\n"
+        << "주문 수량 " << display.quantity << " ea             부족분 " << display.shortageQty << " ea <- 이 수량만 생산\n\n"
+        << "재고 부족. 부족분 " << display.shortageQty << " ea 승인하시겠습니까? (실생산량 " << display.actualProductionQty
+        << " ea / " << display.totalProductionTimeMin << " min)\n";
     io_.write(out.str());
 }
 

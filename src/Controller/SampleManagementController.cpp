@@ -1,10 +1,13 @@
-// 1. 대응 헤더
+﻿// 1. 대응 헤더
 #include "SampleManagementController.h"
 
 // 2. 표준 라이브러리
 #include <exception>
 #include <ios>
 #include <optional>
+
+// 3. 프로젝트 헤더
+#include "Controller/MenuInput.h"
 
 namespace Controller {
 
@@ -19,22 +22,6 @@ std::optional<double> tryParseDouble(const std::string& raw) {
     try {
         std::size_t consumed = 0;
         const double parsed = std::stod(raw, &consumed);
-        if (consumed != raw.size()) {
-            return std::nullopt;
-        }
-        return parsed;
-    } catch (const std::exception&) {
-        return std::nullopt;
-    }
-}
-
-std::optional<int> tryParseInt(const std::string& raw) {
-    if (raw.empty()) {
-        return std::nullopt;
-    }
-    try {
-        std::size_t consumed = 0;
-        const int parsed = std::stoi(raw, &consumed);
         if (consumed != raw.size()) {
             return std::nullopt;
         }

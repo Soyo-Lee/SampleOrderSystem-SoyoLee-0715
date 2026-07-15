@@ -137,6 +137,11 @@
     <!-- Phase 7: 모니터링 통합 -->
     <ClCompile Include="src\View\MonitoringView.cpp" />
     <ClCompile Include="src\Controller\MonitoringController.cpp" />
+
+    <!-- Phase 9: 코드 스멜 정리 -->
+    <ClCompile Include="src\Controller\MenuInput.cpp" />
+    <ClCompile Include="src\View\SampleLookup.cpp" />
+    <ClCompile Include="src\Model\OrderFilter.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Model\Sample.h" />
@@ -190,6 +195,11 @@
     <!-- Phase 7: 모니터링 통합 -->
     <ClInclude Include="src\View\MonitoringView.h" />
     <ClInclude Include="src\Controller\MonitoringController.h" />
+
+    <!-- Phase 9: 코드 스멜 정리 -->
+    <ClInclude Include="src\Controller\MenuInput.h" />
+    <ClInclude Include="src\View\SampleLookup.h" />
+    <ClInclude Include="src\Model\OrderFilter.h" />
   </ItemGroup>
 
   <ItemGroup>

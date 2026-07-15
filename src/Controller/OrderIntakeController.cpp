@@ -1,35 +1,19 @@
-// 1. 대응 헤더
+﻿// 1. 대응 헤더
 #include "OrderIntakeController.h"
 
 // 2. 표준 라이브러리
 #include <algorithm>
-#include <exception>
 #include <iomanip>
 #include <sstream>
 
 // 3. 프로젝트 헤더
+#include "Controller/MenuInput.h"
 #include "Model/Order.h"
 #include "Model/OrderStatus.h"
 
 namespace Controller {
 
 namespace {
-
-// 1 이상의 정수인지 확인한다. "abc" 같은 비숫자, "0"/"-5" 같은 0 이하 값,
-// "12ea"처럼 일부만 숫자인 값은 모두 거부한다.
-bool tryParsePositiveInt(const std::string& raw, int& outValue) {
-    try {
-        std::size_t consumed = 0;
-        const int parsed = std::stoi(raw, &consumed);
-        if (consumed != raw.size() || parsed <= 0) {
-            return false;
-        }
-        outValue = parsed;
-        return true;
-    } catch (const std::exception&) {
-        return false;
-    }
-}
 
 bool isYes(const std::string& raw) {
     return raw == "Y" || raw == "y";
@@ -60,11 +44,12 @@ void OrderIntakeController::run() {
     const std::string customerName = view_.promptCustomerName();
     const std::string quantityRaw = view_.promptQuantity();
 
-    int quantity = 0;
-    if (!tryParsePositiveInt(quantityRaw, quantity)) {
+    const auto parsedQuantity = tryParseIntAtLeast(quantityRaw, /*minInclusive=*/1);
+    if (!parsedQuantity.has_value()) {
         view_.showInvalidQuantity();
         return;
     }
+    const int quantity = parsedQuantity.value();
 
     view_.showConfirmation(*sample, customerName, quantity);
     const std::string choice = view_.promptConfirmChoice();

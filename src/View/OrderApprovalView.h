@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 // 1. 표준 라이브러리
 #include <string>
@@ -10,6 +10,17 @@
 #include "Model/Sample.h"
 
 namespace View {
+
+// 재고 부족 안내 화면 표시용 값 객체(docs/PLAN.md Phase 9 — 긴 매개변수
+// 목록을 값 객체로 묶어 인수 순서 착각 위험을 줄인다).
+struct InsufficientStockDisplay {
+    std::string sampleName;
+    int stockQty = 0;
+    int quantity = 0;
+    int shortageQty = 0;
+    int actualProductionQty = 0;
+    double totalProductionTimeMin = 0.0;
+};
 
 // docs/features/order-approval-rejection.md 승인/거절 메뉴 전용 View. 목록/판정
 // 결과를 화면에 표시하고 사용자의 원본 입력 문자열을 그대로 반환한다(입력 해석은
@@ -40,8 +51,7 @@ public:
 
     // 재고 부족 시 현재 재고/주문 수량/부족분과 실 생산량/총 생산 시간(분)을
     // 안내한다(docs/features/order-approval-rejection.md 표시 예시 참고).
-    void showInsufficientStock(const std::string& sampleName, int stockQty, int quantity, int shortageQty,
-        int actualProductionQty, double totalProductionTimeMin);
+    void showInsufficientStock(const InsufficientStockDisplay& display);
 
     // [Y] 승인 / [N] 거절 선택을 원본 문자열로 반환한다.
     std::string promptApproveOrReject();

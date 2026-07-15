@@ -1,4 +1,4 @@
-// Phase 4: docs/features/order-approval-rejection.md 승인/거절 메뉴 전용 View.
+﻿// Phase 4: docs/features/order-approval-rejection.md 승인/거절 메뉴 전용 View.
 // TDD Red 단계 — OrderApprovalView.h/.cpp가 구현되기 전에 먼저 작성한다.
 #include <string>
 #include <vector>
@@ -99,8 +99,8 @@ TEST(OrderApprovalViewTest, ShowInsufficientStockMentionsShortageAndProductionPl
     FakeConsoleIO io;
     OrderApprovalView view(io);
 
-    view.showInsufficientStock(/*sampleName=*/"SiC 파워기판-6인치", /*stockQty=*/30, /*quantity=*/200,
-        /*shortageQty=*/170, /*actualProductionQty=*/194, /*totalProductionTimeMin=*/165.0);
+    view.showInsufficientStock({/*sampleName=*/"SiC 파워기판-6인치", /*stockQty=*/30, /*quantity=*/200,
+        /*shortageQty=*/170, /*actualProductionQty=*/194, /*totalProductionTimeMin=*/165.0});
 
     const std::string& output = io.allOutput();
     EXPECT_NE(output.find("30"), std::string::npos);

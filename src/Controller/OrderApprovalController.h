@@ -1,10 +1,12 @@
-#pragma once
+﻿#pragma once
 
 // 1. 표준 라이브러리
 #include <functional>
 #include <string>
 
 // 2. 프로젝트 헤더
+#include "Model/Order.h"
+#include "Model/Sample.h"
 #include "Repository/OrderRepository.h"
 #include "Repository/SampleRepository.h"
 #include "View/OrderApprovalView.h"
@@ -33,6 +35,14 @@ public:
     void process();
 
 private:
+    // 재고 충분/부족 여부에 따라 안내 화면을 표시한다(docs/PLAN.md Phase 9 —
+    // Long Method 분해).
+    void reportStockStatus(const Model::Order& order, const Model::Sample& sample) const;
+
+    // Y/N이 아닌 입력을 반복 재입력받아, 유효한 승인/거절 선택 문자열을
+    // 반환할 때까지 재프롬프트한다.
+    std::string resolveApprovalDecision() const;
+
     Repository::OrderRepository& orderRepository_;
     Repository::SampleRepository& sampleRepository_;
     View::OrderApprovalView& view_;

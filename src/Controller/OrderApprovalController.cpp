@@ -1,44 +1,20 @@
-// 1. 대응 헤더
+﻿// 1. 대응 헤더
 #include "OrderApprovalController.h"
 
 // 2. 표준 라이브러리
 #include <cctype>
-#include <exception>
 #include <vector>
 
 // 3. 프로젝트 헤더
+#include "Controller/MenuInput.h"
 #include "Controller/OrderApprovalDecision.h"
 #include "Domain/ProductionCalculator.h"
+#include "Model/OrderFilter.h"
 #include "Model/OrderStatus.h"
 
 namespace Controller {
 
 namespace {
-
-std::vector<Model::Order> filterReservedOrders(const std::vector<Model::Order>& orders) {
-    std::vector<Model::Order> reserved;
-    for (const auto& order : orders) {
-        if (order.status == Model::OrderStatus::RESERVED) {
-            reserved.push_back(order);
-        }
-    }
-    return reserved;
-}
-
-// 1-기반 목록 번호(rawInput)를 파싱한다. 숫자가 아니거나 범위를 벗어나면 false.
-bool tryParseSelection(const std::string& rawInput, std::size_t listSize, std::size_t& outIndex) {
-    try {
-        std::size_t consumed = 0;
-        const int parsed = std::stoi(rawInput, &consumed);
-        if (consumed != rawInput.size() || parsed < 1 || static_cast<std::size_t>(parsed) > listSize) {
-            return false;
-        }
-        outIndex = static_cast<std::size_t>(parsed - 1);
-        return true;
-    } catch (const std::exception&) {
-        return false;
-    }
-}
 
 bool isApproveChoice(const std::string& rawInput) {
     return rawInput.size() == 1 && std::toupper(static_cast<unsigned char>(rawInput[0])) == 'Y';
@@ -56,7 +32,7 @@ OrderApprovalController::OrderApprovalController(Repository::OrderRepository& or
 }
 
 void OrderApprovalController::process() {
-    const std::vector<Model::Order> reservedOrders = filterReservedOrders(orderRepository_.findAll());
+    const std::vector<Model::Order> reservedOrders = Model::filterByStatus(orderRepository_.findAll(), Model::OrderStatus::RESERVED);
     if (reservedOrders.empty()) {
         view_.showNoReservedOrders();
         return;
@@ -66,13 +42,13 @@ void OrderApprovalController::process() {
     view_.showReservedOrders(reservedOrders, samples);
 
     const std::string rawSelection = view_.promptOrderSelection();
-    std::size_t index = 0;
-    if (!tryParseSelection(rawSelection, reservedOrders.size(), index)) {
+    const auto index = tryParseListSelection(rawSelection, reservedOrders.size());
+    if (!index.has_value()) {
         view_.showInvalidSelection();
         return;
     }
 
-    const Model::Order& selectedOrder = reservedOrders[index];
+    const Model::Order& selectedOrder = reservedOrders[index.value()];
     const auto sampleOpt = sampleRepository_.findById(selectedOrder.sampleId);
     if (!sampleOpt.has_value()) {
         view_.showInvalidSelection();
@@ -80,21 +56,8 @@ void OrderApprovalController::process() {
     }
     const Model::Sample& sample = sampleOpt.value();
 
-    const int shortageQty = selectedOrder.quantity - sample.stockQty;
-    if (shortageQty <= 0) {
-        view_.showSufficientStock(sample.name, sample.stockQty, selectedOrder.quantity);
-    } else {
-        const Domain::ProductionPlan plan =
-            Domain::calculateProductionPlan(selectedOrder.quantity, sample.stockQty, sample.yield, sample.avgProductionTimeMin);
-        view_.showInsufficientStock(
-            sample.name, sample.stockQty, selectedOrder.quantity, shortageQty, plan.actualProductionQty, plan.totalProductionTimeMin);
-    }
-
-    std::string rawDecision = view_.promptApproveOrReject();
-    while (!isApproveChoice(rawDecision) && !isRejectChoice(rawDecision)) {
-        view_.showInvalidDecision();
-        rawDecision = view_.promptApproveOrReject();
-    }
+    reportStockStatus(selectedOrder, sample);
+    const std::string rawDecision = resolveApprovalDecision();
 
     if (isRejectChoice(rawDecision)) {
         const Model::Order rejected = decideRejection(selectedOrder);
@@ -112,6 +75,28 @@ void OrderApprovalController::process() {
     } else {
         view_.showProducingResult(outcome.updatedOrder.orderId, outcome.updatedOrder.actualProductionQty.value_or(0));
     }
+}
+
+void OrderApprovalController::reportStockStatus(const Model::Order& order, const Model::Sample& sample) const {
+    const int shortageQty = order.quantity - sample.stockQty;
+    if (shortageQty <= 0) {
+        view_.showSufficientStock(sample.name, sample.stockQty, order.quantity);
+        return;
+    }
+
+    const Domain::ProductionPlan plan =
+        Domain::calculateProductionPlan(order.quantity, sample.stockQty, sample.yield, sample.avgProductionTimeMin);
+    view_.showInsufficientStock(
+        {sample.name, sample.stockQty, order.quantity, shortageQty, plan.actualProductionQty, plan.totalProductionTimeMin});
+}
+
+std::string OrderApprovalController::resolveApprovalDecision() const {
+    std::string rawDecision = view_.promptApproveOrReject();
+    while (!isApproveChoice(rawDecision) && !isRejectChoice(rawDecision)) {
+        view_.showInvalidDecision();
+        rawDecision = view_.promptApproveOrReject();
+    }
+    return rawDecision;
 }
 
 }  // namespace Controller

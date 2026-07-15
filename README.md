@@ -5,19 +5,22 @@
 애플리케이션입니다. **미션2** 산출물이며, 미션1에서 검증된 4개 PoC를 통합해
 구현합니다.
 
-## 관련 저장소
+## 관련 저장소 (Mission1 — PoC 4종)
 
-| PoC 항목 | 저장소 | 역할 |
-|---|---|---|
-| MVC 스켈레톤 코드 | `Mission1/ConsoleMVC` | 이 저장소의 Model/View/Controller 계층 구조 참고 |
-| 데이터 영속성 처리 | `Mission1/DataPersistence` | 이 저장소의 JSON CRUD 영속화 계층 참고 |
-| 데이터 모니터링 Tool | `Mission1/DataMonitor` | 이 저장소의 모니터링 메뉴(집계/재고 판정) 참고 |
-| Dummy 데이터 생성 Tool | `Mission1/DummyDataGenerator` | 개발/테스트용 더미 데이터 생성 참고 |
-| 반도체 시료 생산주문관리 시스템 | 이 저장소 | 위 4개를 통합한 실제 시스템 |
+미션2(이 저장소)는 미션1에서 먼저 검증한 4가지 기술 요소를 이 저장소 컨벤션에
+맞게 다시 구현해 통합합니다(코드를 참조/공유하지 않고, "검증된 설계를 읽고
+다시 구현"하는 방식 — `docs/SPEC.md` ADR-005 참고).
 
-이 저장소는 위 4개 PoC와 코드를 공유하지 않는 독립 Git 저장소입니다. 각 PoC가
-검증한 설계(구조/로직)를 이 저장소 컨벤션에 맞게 다시 구현해 통합합니다
-(`docs/SPEC.md` ADR-005 참고).
+| PoC 항목 | 저장소 (local / remote) | 핵심 검증 내용 | 이 저장소로의 이식 |
+|---|---|---|---|
+| MVC 스켈레톤 코드 | `Mission1/ConsoleMVC`<br>https://github.com/Soyo-Lee/ConsoleMVC-SoyoLee-0715 | 콘솔 입출력 추상화(`IConsoleIO`) + "표시→입력→처리" 메뉴 루프 골격 | `View::IConsoleIO`/`ConsoleIO`, `MainMenuView`/`MainMenuController` 구조로 이식(Phase 0) |
+| 데이터 영속성 처리 | `Mission1/DataPersistence`<br>https://github.com/Soyo-Lee/DataPersistence-SoyoLee-0715 | 자체 JSON 파서/라이터 + 파일 기반 CRUD 저장소(`JsonFileRepository`) | `src/Repository/Json/`, `SampleRepository`/`OrderRepository`로 그대로 이식(Phase 0~1) |
+| 데이터 모니터링 Tool | `Mission1/DataMonitor`<br>https://github.com/Soyo-Lee/DataMonitor-SoyoLee-0715 | 상태별 주문 집계, 재고 여유/부족/고갈 판정 + 여유율 계산(순수 함수) | `src/Aggregator/OrderStatusSummary`/`StockStatus`로 이식, `MonitoringController`/`View`로 배선(Phase 0, 7) |
+| Dummy 데이터 생성 Tool | `Mission1/DummyDataGenerator`<br>https://github.com/Soyo-Lee/DummyDataGenerator-SoyoLee-0715 | 시드 기반 랜덤 시료/주문 생성기(독립 CLI) | 정식 메뉴로는 반입하지 않음 — 예시 데이터(`data/*.json`)의 필드 형식만 참고(Phase 0 결정) |
+| 반도체 시료 생산주문관리 시스템 | 이 저장소<br>https://github.com/Soyo-Lee/SampleOrderSystem-SoyoLee-0715 | 위 4개 PoC를 통합한 실제 제출물(Phase 0~8) | — |
+
+각 PoC의 상세 설계/ADR은 `docs/SPEC.md`(4개 저장소 공통 상위 설계 문서)와
+`docs/PLAN.md` Phase 0 절에 정리되어 있습니다.
 
 ## 목표
 
@@ -45,6 +48,26 @@
 - [`docs/PLAN.md`](./docs/PLAN.md) — Phase별 개발 계획 (Phase 0: PoC 통합 포함)
 - [`docs/conventions/`](./docs/conventions/) — 코드/커밋 컨벤션
 - [`CLAUDE.md`](./CLAUDE.md) — Claude Code 저장소 규칙
+
+## Git 정보
+
+- **원격 저장소**: https://github.com/Soyo-Lee/SampleOrderSystem-SoyoLee-0715
+- **기본 브랜치**: `master` — Phase 0~8이 순서대로 병합되어 있다.
+- **Phase별 병렬 트랙 브랜치** (`docs/PLAN.md` "병렬 진행 가이드" 참고, 모두
+  `master`에 이미 병합 완료 — 각 Phase의 독립적인 구현 이력을 보고 싶을 때
+  참고):
+  - `feature/sample-management` (Phase 2 — 시료 관리)
+  - `feature/order-intake` (Phase 3 — 시료 주문 접수)
+  - `feature/approval-rejection` (Phase 4 — 주문 승인/거절)
+  - `feature/production-line` (Phase 5 — 생산 라인 + Lazy 재계산)
+  - `feature/shipment-release` (Phase 6 — 출고 처리 + `releasedAt` 영속화)
+  - `feature/monitoring` (Phase 7 — 모니터링 통합)
+- **커밋 컨벤션**: `docs/conventions/commit-convention.md`(Conventional
+  Commits + 사용자 승인 트레일러 `Reviewed & Approved by`).
+- **클론**:
+  ```
+  git clone https://github.com/Soyo-Lee/SampleOrderSystem-SoyoLee-0715.git
+  ```
 
 ## 빌드 환경
 

@@ -201,14 +201,15 @@ Controller는 전부 `Repository`/`View`를 생성자 참조 주입으로 받고
 
 ### 중요 (기능/안전성에 영향)
 1. ~~**메인 메뉴 배선 완료**~~ → **완료(Phase 8)** — `MainMenuController`/`main.cpp`가 이미 완성된 6개 Controller를 실제로 호출하도록 연결. 최소 놀람 원칙 위반 해소(8-1).
-2. **`stoi` 파싱 로직 5중 중복 제거** — 공용 유틸로 추출하고 반환 스타일(`optional` vs `bool+out`)을 하나로 통일(2-1, 2-2). → `docs/PLAN.md` **Phase 9**로 이관.
+2. ~~**`stoi` 파싱 로직 5중 중복 제거**~~ → **완료(Phase 9)** — `Controller::MenuInput`(`tryParseInt`/`tryParseIntAtLeast`/`tryParseListSelection`)으로 통합, 반환 스타일도 `std::optional` 리턴으로 통일(2-1, 2-2 해소). `docs/PLAN.md` Phase 9 완료 기록 참고.
 3. **Aggregator의 매직 문자열을 `Model::OrderStatus::*` 상수로 교체** — `OrderStatusSummary.cpp:10-17`, `StockStatus.cpp:11-13`(1-2).
 4. **`JsonFileRepository::ReadById`의 댕글링 포인터 위험 제거** — 값 반환 또는 `optional`로 변경(7-1).
 
 ### 사소함 (가독성/일관성)
-5. `OrderApprovalController::process()` 등 여러 단계가 섞인 함수 추출·분리(2-3).
-6. `showInsufficientStock` 등 긴 매개변수 목록을 값 객체로 묶기(2-4, 6-1과 연동해 120자 초과 라인도 함께 완화).
+5. ~~`OrderApprovalController::process()` 등 여러 단계가 섞인 함수 추출·분리~~ → **완료** — `reportStockStatus()`/`resolveApprovalDecision()` 두 private 메서드로 분리, `process()`가 57줄 → 약 24줄로 축소(2-3).
+6. ~~`showInsufficientStock` 등 긴 매개변수 목록을 값 객체로 묶기~~ → **완료** — `View::InsufficientStockDisplay` 값 객체(6개 필드) 도입, 호출부 인수 순서 착각 위험 및 120자 초과 라인 함께 완화(2-4, 6-1).
 7. View 표 정렬 방식을 `std::setw` 기반으로 통일(3-1).
 8. Repository/Json 계층의 `PascalCase` 메서드명과 나머지 코드의 `camelCase` 불일치 인지(1-1, Mission1 이식분이라 낮은 우선순위).
 9. `Phase N` 이력성 주석 정리 — 특히 이미 사실과 달라진 `MainMenuController.h`/`main.cpp`의 주석부터(5-1).
 10. `ProgressInfo` 등 `Info` 접미사 이름 다듬기(1-3), 날짜 슬라이싱 매직 인덱스에 이름 붙이기(3-2).
+11. ~~UTF-8 BOM 누락(신규 `.cpp` 파일 전반)~~ → **완료** — 이 문서 자체에는 별도 번호로 없었지만 매 Phase 검증(code-reviewer/spec-check)에서 반복 지적됐던 항목. `src/`, `tests/` 하위 `.h`/`.cpp` 113개 파일 전부에 UTF-8 BOM을 부착해 `.editorconfig`/`docs/SPEC.md` ADR-006과 실제 파일 상태를 일치시켰다(재빌드/전체 회귀 245/245 PASS로 인코딩 문제 없음 확인).

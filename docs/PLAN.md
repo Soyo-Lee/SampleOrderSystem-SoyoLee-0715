@@ -445,7 +445,7 @@ Phase 1까지 병합된 상태를 공통 베이스로 각 트랙을 별도 브�
 순수 리팩토링이므로, 추출 전후로 기존 GoogleTest(Phase 2~7, 226개)가 그대로
 PASS해야 한다(리팩토링 정의: 외부 동작 유지 + 내부 구조 개선).
 
-- [ ] 정수 파싱 관용구 통합(`Controller/MenuInput.h` 신규, 순수 함수) —
+- [x] 정수 파싱 관용구 통합(`Controller/MenuInput.h` 신규, 순수 함수) —
       `OrderApprovalController.cpp`/`ShipmentReleaseController.cpp`의
       `tryParseSelection`(완전 동일 2회), `SampleManagementController.cpp`의
       `tryParseDouble`/`tryParseInt`, `OrderIntakeController.cpp`의
@@ -454,14 +454,35 @@ PASS해야 한다(리팩토링 정의: 외부 동작 유지 + 내부 구조 개�
       관용구를 하나의 공용 유틸로 교체한다. 추출한 유틸 함수 자체의 단위
       테스트를 새로 추가한다(TDD 원칙 — 추출 자체는 기존 테스트로 커버되지만,
       새 공용 함수의 계약은 별도로 검증한다).
-- [ ] 주문 상태 필터 통합(`filterByStatus`, Model 또는 Aggregator 계층) —
+      - 완료: `Controller::tryParseInt`/`tryParseIntAtLeast`/
+        `tryParseListSelection`(`src/Controller/MenuInput.h/.cpp`)로 통합.
+        `MenuInputTest.cpp` 13개 신규(Red→Green 확인 후 5개 호출부를
+        Refactor로 교체: `OrderApprovalController`/`ShipmentReleaseController`
+        의 `tryParseSelection` → `tryParseListSelection`,
+        `SampleManagementController`의 로컬 `tryParseInt` 제거(동일 시그니처라
+        공용 함수로 대체), `OrderIntakeController`의 `tryParsePositiveInt` →
+        `tryParseIntAtLeast(raw, 1)`, `MainMenuController`의
+        `tryParseMenuNumber` → `tryParseInt`). `SampleManagementController`의
+        `tryParseDouble`은 타입이 달라(double) 통합 대상이 아니므로 그대로 둠.
+- [x] 주문 상태 필터 통합(`filterByStatus`, Model 계층) —
       `OrderApprovalController.cpp`의 `filterReservedOrders`,
       `ShipmentReleaseController.cpp`의 `filterConfirmedOrders`(완전 동일
       구조, 상태 상수만 다름)를 통합한다.
-- [ ] `findSampleName` 통합(View 공용 유틸) — `OrderApprovalView.cpp`,
+      - 완료: `Model::filterByStatus`(`src/Model/OrderFilter.h/.cpp`)로 통합.
+        `Aggregator::deriveProductionQueue`(필터+정렬)와는 별개로 필터만
+        수행하는 더 일반적인 함수로 분리(`OrderFilterTest.cpp` 3개 신규).
+        두 Controller의 로컬 필터 함수 제거, `Model::filterByStatus(orders,
+        Model::OrderStatus::RESERVED/CONFIRMED)` 호출로 교체.
+- [x] `findSampleName` 통합(View 공용 유틸) — `OrderApprovalView.cpp`,
       `ShipmentReleaseView.cpp`에 완전 동일하게 중복된 함수를 통합한다.
-- [ ] 통합 후 전체 회귀 재확인 + 각 Controller/View의 기존 테스트가 수정
+      - 완료: `View::findSampleName`(`src/View/SampleLookup.h/.cpp`)로 통합
+        (`SampleLookupTest.cpp` 3개 신규). 두 View의 로컬 함수 제거.
+- [x] 통합 후 전체 회귀 재확인 + 각 Controller/View의 기존 테스트가 수정
       없이 그대로 통과하는지 확인(동작 유지 검증).
+      - 완료: 신규 유틸 3종 + 단위 테스트 19개 추가 후 전체 회귀
+        245/245 PASS(MSBuild Debug|x64, App/Tests 양쪽 빌드 오류 0). 기존
+        Controller/View 테스트는 코드 한 줄도 수정하지 않고 그대로 통과 —
+        리팩토링 정의(외부 동작 유지) 충족을 확인했다.
 
 각 항목의 구체적 위치(파일:줄)와 계층 배치 근거(왜 Domain이 아니라 Controller/
 View 계층인지)는 `doc_temp/refactoring_check.md` 2.1절을 그대로 따른다. 아래

@@ -1,0 +1,52 @@
+[
+  {
+    "orderId": "ORD-20260710-0001",
+    "sampleId": "SMP-001",
+    "customerName": "삼성전자",
+    "quantity": 5,
+    "status": "CONFIRMED",
+    "createdAt": "2026-07-10T09:00:00",
+    "actualProductionQty": 0,
+    "productionQueuedAt": null
+  },
+  {
+    "orderId": "ORD-20260712-0002",
+    "sampleId": "SMP-002",
+    "customerName": "SK하이닉스",
+    "quantity": 20,
+    "status": "PRODUCING",
+    "createdAt": "2026-07-12T14:30:00",
+    "actualProductionQty": 20,
+    "productionQueuedAt": "2026-07-12T14:35:00"
+  },
+  {
+    "orderId": "ORD-20260713-0003",
+    "sampleId": "SMP-003",
+    "customerName": "한양대학교 반도체연구소",
+    "quantity": 3,
+    "status": "RESERVED",
+    "createdAt": "2026-07-13T10:15:00",
+    "actualProductionQty": 0,
+    "productionQueuedAt": null
+  },
+  {
+    "orderId": "ORD-20260709-0004",
+    "sampleId": "SMP-001",
+    "customerName": "팹리스코리아",
+    "quantity": 2,
+    "status": "RELEASED",
+    "createdAt": "2026-07-09T08:00:00",
+    "actualProductionQty": 0,
+    "productionQueuedAt": null
+  },
+  {
+    "orderId": "ORD-20260708-0005",
+    "sampleId": "SMP-002",
+    "customerName": "대한반도체연구원",
+    "quantity": 100,
+    "status": "REJECTED",
+    "createdAt": "2026-07-08T11:00:00",
+    "actualProductionQty": 0,
+    "productionQueuedAt": null
+  }
+]

@@ -1,0 +1,69 @@
+// docs/PLAN.md Phase 0: ConsoleMVC 골격을 7개 메뉴(시료 관리/시료 주문/승인·거절/
+// 모니터링/생산 라인/출고/메인)에 맞게 일반화한 View의 얇은 뼈대. TDD Red 단계 —
+// 이 테스트는 MainMenuView.h/.cpp가 구현되기 전에 먼저 작성한다.
+#include <gtest/gtest.h>
+
+#include "TestSupport/FakeConsoleIO.h"
+#include "View/MainMenuView.h"
+
+using TestSupport::FakeConsoleIO;
+using View::MainMenuView;
+
+// AC: 메인 메뉴에는 6개 업무 메뉴(시료 관리/시료 주문/승인·거절/모니터링/생산 라인/
+// 출고)와 종료(0) 항목이 모두 표시된다.
+TEST(MainMenuViewTest, ShowMainMenuListsAllSevenItems) {
+    FakeConsoleIO io;
+    MainMenuView view(io);
+
+    view.showMainMenu();
+
+    const std::string& output = io.allOutput();
+    EXPECT_NE(output.find("시료 관리"), std::string::npos);
+    EXPECT_NE(output.find("시료 주문"), std::string::npos);
+    EXPECT_NE(output.find("승인"), std::string::npos);
+    EXPECT_NE(output.find("모니터링"), std::string::npos);
+    EXPECT_NE(output.find("생산 라인"), std::string::npos);
+    EXPECT_NE(output.find("출고"), std::string::npos);
+    EXPECT_NE(output.find("종료"), std::string::npos);
+}
+
+TEST(MainMenuViewTest, PromptMainMenuChoiceReturnsRawInput) {
+    FakeConsoleIO io;
+    io.enqueueInput("3");
+    MainMenuView view(io);
+
+    const std::string choice = view.promptMainMenuChoice();
+
+    EXPECT_EQ(choice, "3");
+}
+
+TEST(MainMenuViewTest, ShowInvalidInputMessageMentionsInvalidInput) {
+    FakeConsoleIO io;
+    MainMenuView view(io);
+
+    view.showInvalidInputMessage();
+
+    EXPECT_NE(io.allOutput().find("잘못된 입력"), std::string::npos);
+}
+
+// AC: Phase 0은 각 업무 메뉴의 실제 동작(Phase 2~7)을 구현하지 않고, 선택 시
+// "아직 구현되지 않았습니다" 계열 안내와 함께 메뉴 이름을 그대로 보여준다.
+TEST(MainMenuViewTest, ShowNotImplementedIncludesMenuName) {
+    FakeConsoleIO io;
+    MainMenuView view(io);
+
+    view.showNotImplemented("시료 관리");
+
+    const std::string& output = io.allOutput();
+    EXPECT_NE(output.find("시료 관리"), std::string::npos);
+    EXPECT_NE(output.find("아직 구현되지 않았습니다"), std::string::npos);
+}
+
+TEST(MainMenuViewTest, ShowGoodbyeMentionsExit) {
+    FakeConsoleIO io;
+    MainMenuView view(io);
+
+    view.showGoodbye();
+
+    EXPECT_NE(io.allOutput().find("종료"), std::string::npos);
+}

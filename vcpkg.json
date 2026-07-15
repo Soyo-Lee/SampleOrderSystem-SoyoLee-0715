@@ -1,0 +1,17 @@
+{
+  "name": "sample-order-system",
+  "version": "0.1.0",
+  "dependencies": [
+    {
+      "name": "gtest",
+      "features": []
+    }
+  ],
+  "features": {
+    "nlohmann-fallback": {
+      "description": "Mission1/DataPersistence가 반입한 JsonParsing 라이브러리가 막힐 경우에만 쓰는 폴백 (docs/SPEC.md ADR-003 참고)",
+      "dependencies": ["nlohmann-json"]
+    }
+  },
+  "builtin-baseline": "8e8dfb4ba483886936ded5ca201b500b8d8b0096"
+}

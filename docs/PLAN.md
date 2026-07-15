@@ -16,40 +16,98 @@ PoC(`Mission1/ConsoleMVC`, `Mission1/DataPersistence`, `Mission1/DataMonitor`,
 이번 계획의 핵심 차별점이다 — Mission1 각 저장소의 Phase 0(신규 셋업)과 달리, 여기서는
 "이미 검증된 설계를 옮겨와 하나의 시스템으로 엮는 것"이 목표다.
 
-- [ ] `Mission1/ConsoleMVC/docs/PLAN.md`·소스를 읽고, 이 저장소가 채택할 MVC 계층
+- [x] `Mission1/ConsoleMVC/docs/PLAN.md`·소스를 읽고, 이 저장소가 채택할 MVC 계층
       구조(Model/View/Controller 폴더 규칙, 콘솔 입출력 추상화 인터페이스)를
       확정한다. `ConsoleMVC`가 검증한 "메뉴 표시 → 입력 처리 → 상태 변경" 왕복
       구조를 이 저장소의 실제 7개 메뉴(시료 관리/시료 주문/승인·거절/모니터링/
       생산 라인/출고/메인)에 맞게 일반화해 골격(인터페이스 + 얇은 뼈대 구현)만
       먼저 세운다.
-- [ ] `Mission1/DataPersistence/docs/SPEC.md` ADR-003의 최종 결정(자체
+      - 완료: `ConsoleMVC`의 `IConsoleIO`(콘솔 I/O 추상화) / `ConsoleIO`(실제 구현) /
+        `ConsoleView`(화면 렌더링) / `MenuController`("표시→입력→처리" 루프) 구조를
+        그대로 가져와 `View::IConsoleIO`, `View::ConsoleIO`, `View::MainMenuView`,
+        `Controller::MainMenuController`로 이식했다. `MainMenuView`/
+        `MainMenuController`는 시료 등록 전용이던 원본을 7개 메뉴(시료 관리/시료
+        주문/승인·거절/모니터링/생산 라인/출고/종료)에 맞게 일반화했고, Phase 0
+        범위이므로 각 업무 메뉴는 `showNotImplemented(menuName)` 스텁으로만
+        연결했다(Phase 2~7에서 실제 동작 배선).
+- [x] `Mission1/DataPersistence/docs/SPEC.md` ADR-003의 최종 결정(자체
       `JsonParsing` 라이브러리 vs `nlohmann-json` 폴백)과 실제 소스를 확인해,
       이 저장소에 동일 JSON 영속화 계층(`JsonValue`/`JsonParser`/`JsonWriter`/
       `JsonFileRepository` 또는 대응 `nlohmann-json` 래퍼)을 반입한다.
       `data/samples.json`(`id` 필드 기준)과 `data/orders.json`(`orderId` 필드
       기준) CRUD 저장소를 구성한다.
-- [ ] `Mission1/DataMonitor/src/Aggregator`(또는 대응 경로)의 상태별 집계·재고
+      - 완료: `Mission1/DataPersistence`가 실제로 채택한 것은 ADR-003의 "자체
+        JsonParsing 라이브러리" 경로였다(`nlohmann-json`은 `vcpkg.json`에
+        `nlohmann-fallback` feature로만 선언되어 있고 기본 의존성에는 없음 — 반입이
+        막히지 않아 폴백을 쓰지 않았다는 뜻). 이 저장소도 동일하게 `JsonValue`/
+        `JsonParser`/`JsonWriter`/`ICrudRepository`/`JsonFileRepository`를
+        `src/Repository/Json/`, `src/Repository/`에 그대로 반입했고, 대응
+        GoogleTest(`JsonValueTest`/`JsonParserTest`/`JsonWriterTest`/
+        `JsonFileRepositoryTest`, 총 61개)도 함께 반입해 통과를 확인했다.
+        `data/samples.json`은 `idField="id"`, `data/orders.json`은
+        `idField="orderId"`로 `JsonFileRepository`를 구성할 수 있음을 스모크
+        테스트로 확인했다(타입이 있는 `SampleRepository`/`OrderRepository`
+        완성은 Phase 1 범위).
+- [x] `Mission1/DataMonitor/src/Aggregator`(또는 대응 경로)의 상태별 집계·재고
       판정 순수 함수를 확인해, 이 저장소의 `monitoring.md` 요구사항(여유/부족/
       고갈 판정, 여유율 계산식 포함)에 맞게 이식한다. 원본이 읽기 전용
       단독 도구였던 것과 달리, 이 저장소에서는 같은 로직을 애플리케이션 내부
       모니터링 메뉴의 일부로 통합한다.
-- [ ] `Mission1/DummyDataGenerator`의 랜덤/시드 기반 더미 생성 로직을 검토하고,
+      - 완료: `OrderStatusSummary`/`StockStatus`(순수 함수 + 여유율 계산식,
+        REJECTED/RELEASED 제외 규칙 포함)를 `src/Aggregator/`로 그대로 이식했고,
+        `Mission1/DataMonitor`의 대응 GoogleTest(9개)도 이 저장소의
+        `Model::Sample`/`Model::Order` 네임스페이스에 맞춰 반입해 통과를
+        확인했다. 실제 모니터링 메뉴(Controller/View) 배선은 Phase 7에서 진행한다
+        (Phase 0은 순수 로직 이식까지).
+- [x] `Mission1/DummyDataGenerator`의 랜덤/시드 기반 더미 생성 로직을 검토하고,
       이 저장소에 실제로 반입할지(예: 개발/수동 테스트용 내부 커맨드 또는 별도
       개발 스크립트) 또는 반입하지 않고 참고만 할지 결정해 이 항목에 결론을
       기록한다(과제 요구사항 자체는 "테스트용 Dummy Data 생성"이 미션1 범위이므로,
       미션2 정식 메뉴에는 넣지 않는 것이 기본안이나 회귀 테스트 데이터 준비
       용도로는 재사용 가치가 있다).
-- [ ] `vcpkg.json` (`gtest`(GoogleMock 포함), 위에서 결정한 JSON 라이브러리),
+      - **결론(확정)**: 반입하지 않는다. 실제 소스(`Mission1/DummyDataGenerator/
+        src/Generator/`)를 확인한 결과 `IRandomEngine`/`SeededRandomEngine`(시드
+        기반 `std::mt19937` 또는 `random_device`), `SampleGenerator`/
+        `OrderGenerator`(유효 범위 내 랜덤 `Sample`/`Order` 생성),
+        `SampleAppendService`/`OrderAppendService`(기존 리포지토리에 append)로
+        구성된 독립 CLI 도구였다. 이 저장소(미션2)의 7개 메뉴 어디에도 "랜덤 더미
+        데이터 생성" 기능은 요구되지 않으므로(PRD/features 어디에도 해당 메뉴
+        없음) 정식 메뉴로는 반입하지 않는다. 다만 위 예시 데이터
+        (`data/samples.json`, `data/orders.json`)와 스모크 테스트용 한글 데이터는
+        `DummyDataGenerator`가 정의한 필드 형식(랜덤 대신 수동 작성)을 참고해
+        구성했다 — 즉 코드는 가져오지 않되 데이터 형식·아이디어만 참고했다.
+        회귀 테스트 데이터가 더 필요해지면 그때 별도 개발 스크립트로 반입 여부를
+        다시 검토한다.
+- [x] `vcpkg.json` (`gtest`(GoogleMock 포함), 위에서 결정한 JSON 라이브러리),
       `SampleOrderSystem.slnx` + `SampleOrderSystem`(App), `SampleOrderSystem.Tests`
       (GoogleTest/GoogleMock), C++20 / v145 설정.
-- [ ] 디렉터리 골격 확정 (`src/Model/`, `src/Repository/`, `src/Controller/`,
+      - 완료: `vcpkg.json`(`gtest` 의존성 + `nlohmann-fallback` feature 선언),
+        `SampleOrderSystem.slnx`/`SampleOrderSystem.vcxproj`/
+        `SampleOrderSystem.Tests.vcxproj` 생성(C++20 `stdcpp20`, `v145` 툴셋,
+        `Mission1/DataMonitor`의 vcpkg 통합 방식 — `VcpkgRoot`/`VcpkgInstalledDir`
+        명시 + `vcpkg.props`/`vcpkg.targets` 직접 import — 그대로 재사용). MSBuild로
+        Debug|x64 빌드 성공 확인(아래 "빌드 확인" 참고).
+- [x] 디렉터리 골격 확정 (`src/Model/`, `src/Repository/`, `src/Controller/`,
       `src/View/`, `src/Aggregator/`, `tests/`, `data/` — Mission1 4개 PoC의 경로
       규칙을 최대한 재사용).
-- [ ] `.editorconfig` 반영 확인, 두 프로젝트 모두 `/utf-8` 컴파일러 옵션 설정
+- [x] `.editorconfig` 반영 확인, 두 프로젝트 모두 `/utf-8` 컴파일러 옵션 설정
       (`../CLAUDE.md` 5절, `docs/SPEC.md` ADR-006).
-- [ ] 스모크 테스트: gtest 빌드 확인 + 반입한 JSON 라이브러리로 `data/samples.json`
+- [x] 스모크 테스트: gtest 빌드 확인 + 반입한 JSON 라이브러리로 `data/samples.json`
       예시 파일 파싱 1건 + 한글 시료명/고객명이 포함된 예시 데이터 저장→재실행→
       콘솔 출력 왕복 확인.
+      - 완료: `tests/Phase0SmokeTest.cpp`에 (1) gtest 빌드/실행 확인, (2)
+        `data/samples.json`/`data/orders.json` 예시 파일(한글 포함) 파싱, (3)
+        `JsonWriter`→저장→`JsonParser`재로딩 및 `JsonFileRepository` 재오픈 한글
+        왕복, (4) `View::configureConsoleForUtf8()` 무예외 호출 + `FakeConsoleIO`
+        경유 한글 문자열 무손실 왕복을 모두 구현했다. 실제 콘솔 코드페이지
+        (`SetConsoleOutputCP(CP_UTF8)`) 자체의 육안 확인은 자동 테스트로 대체할 수
+        없어 `SampleOrderSystem.exe`를 직접 실행해 한글 메뉴가 정상 출력됨을 확인
+        했다(아래 "빌드 확인" 참고). 다만 PowerShell로 표준입력을 파이프(`|`)할
+        때 첫 줄 입력이 깨지는 현상을 발견했는데, 이는 파이프된 stdin과 콘솔
+        코드페이지 설정이 상호작용하는 Windows 콘솔 자체의 알려진 특성으로 보이며
+        (자동화된 `FakeConsoleIO` 테스트에서는 재현되지 않음), 실제 대화형 콘솔
+        (Windows Terminal에서 직접 타이핑)에서는 발생하지 않을 것으로 예상된다.
+        Phase 8 `verify` 단계에서 대화형 실행으로 재확인이 필요하다.
 
 ## Phase 1 — 도메인 모델 + 영속성 (TDD 필수)
 

@@ -1,0 +1,30 @@
+root = true
+
+# 모든 파일에 기본적으로 적용될 규칙
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# C++ 소스/헤더: MSVC(cl.exe)가 BOM 없는 UTF-8을 시스템 코드페이지(CP949 등)로
+# 오인해 한글 리터럴이 깨지는 문제를 막기 위해 BOM 포함 UTF-8로 저장한다.
+# (프로젝트에는 이중 안전장치로 /utf-8 컴파일러 옵션도 함께 설정한다.)
+[*.{h,hpp,cpp,cxx,cc}]
+charset = utf-8-bom
+max_line_length = 200
+
+# 마크다운 줄 끝 공백 2칸은 의도된 줄바꿈이므로 trim하지 않는다
+[*.md]
+trim_trailing_whitespace = false
+
+# JSON/YAML: BOM이 있으면 일부 파서가 깨지므로 BOM 없는 UTF-8 유지
+[*.{json,yml,yaml}]
+charset = utf-8
+
+# Visual Studio 프로젝트/솔루션 파일: VS 기본값(BOM 포함 UTF-8, 2칸 들여쓰기)을 따른다
+[*.{vcxproj,vcxproj.filters,sln,slnx,props,filters}]
+indent_size = 2
+charset = utf-8-bom

@@ -1,0 +1,187 @@
+# PLAN — SampleOrderSystem
+
+각 Phase 완료 시 커밋 메시지 초안을 제시하고, 사용자 승인 후에만 커밋한다
+(`../CLAUDE.md` 3절). Phase 순서는 Mission1 4개 PoC의 "Phase 0~3" 프레임을 그대로
+따르지 않고, **PoC 통합 → 실제 업무 플로우** 순서로 재구성한다.
+
+**TDD 필수** (`../CLAUDE.md` 2절): Mission1 PoC 4개와 달리 이 저장소는 모든 Phase에서
+Red(실패하는 테스트)→Green(최소 구현)→Refactor 순서를 강제한다. 아래 각 Phase의
+"구현" 항목은 전부 "테스트를 먼저 작성한 뒤 구현"하는 것을 전제로 한다.
+
+## Phase 0 — 프로젝트 초기 설정 + Mission1 PoC 통합
+
+**목표**: Visual Studio 솔루션/프로젝트를 만들고, Mission1에서 이미 검증된 4개
+PoC(`Mission1/ConsoleMVC`, `Mission1/DataPersistence`, `Mission1/DataMonitor`,
+`Mission1/DummyDataGenerator`)의 산출물을 이 저장소로 가져와 통합한다. 이 Phase가
+이번 계획의 핵심 차별점이다 — Mission1 각 저장소의 Phase 0(신규 셋업)과 달리, 여기서는
+"이미 검증된 설계를 옮겨와 하나의 시스템으로 엮는 것"이 목표다.
+
+- [ ] `Mission1/ConsoleMVC/docs/PLAN.md`·소스를 읽고, 이 저장소가 채택할 MVC 계층
+      구조(Model/View/Controller 폴더 규칙, 콘솔 입출력 추상화 인터페이스)를
+      확정한다. `ConsoleMVC`가 검증한 "메뉴 표시 → 입력 처리 → 상태 변경" 왕복
+      구조를 이 저장소의 실제 7개 메뉴(시료 관리/시료 주문/승인·거절/모니터링/
+      생산 라인/출고/메인)에 맞게 일반화해 골격(인터페이스 + 얇은 뼈대 구현)만
+      먼저 세운다.
+- [ ] `Mission1/DataPersistence/docs/SPEC.md` ADR-003의 최종 결정(자체
+      `JsonParsing` 라이브러리 vs `nlohmann-json` 폴백)과 실제 소스를 확인해,
+      이 저장소에 동일 JSON 영속화 계층(`JsonValue`/`JsonParser`/`JsonWriter`/
+      `JsonFileRepository` 또는 대응 `nlohmann-json` 래퍼)을 반입한다.
+      `data/samples.json`(`id` 필드 기준)과 `data/orders.json`(`orderId` 필드
+      기준) CRUD 저장소를 구성한다.
+- [ ] `Mission1/DataMonitor/src/Aggregator`(또는 대응 경로)의 상태별 집계·재고
+      판정 순수 함수를 확인해, 이 저장소의 `monitoring.md` 요구사항(여유/부족/
+      고갈 판정, 여유율 계산식 포함)에 맞게 이식한다. 원본이 읽기 전용
+      단독 도구였던 것과 달리, 이 저장소에서는 같은 로직을 애플리케이션 내부
+      모니터링 메뉴의 일부로 통합한다.
+- [ ] `Mission1/DummyDataGenerator`의 랜덤/시드 기반 더미 생성 로직을 검토하고,
+      이 저장소에 실제로 반입할지(예: 개발/수동 테스트용 내부 커맨드 또는 별도
+      개발 스크립트) 또는 반입하지 않고 참고만 할지 결정해 이 항목에 결론을
+      기록한다(과제 요구사항 자체는 "테스트용 Dummy Data 생성"이 미션1 범위이므로,
+      미션2 정식 메뉴에는 넣지 않는 것이 기본안이나 회귀 테스트 데이터 준비
+      용도로는 재사용 가치가 있다).
+- [ ] `vcpkg.json` (`gtest`(GoogleMock 포함), 위에서 결정한 JSON 라이브러리),
+      `SampleOrderSystem.slnx` + `SampleOrderSystem`(App), `SampleOrderSystem.Tests`
+      (GoogleTest/GoogleMock), C++20 / v145 설정.
+- [ ] 디렉터리 골격 확정 (`src/Model/`, `src/Repository/`, `src/Controller/`,
+      `src/View/`, `src/Aggregator/`, `tests/`, `data/` — Mission1 4개 PoC의 경로
+      규칙을 최대한 재사용).
+- [ ] `.editorconfig` 반영 확인, 두 프로젝트 모두 `/utf-8` 컴파일러 옵션 설정
+      (`../CLAUDE.md` 5절, `docs/SPEC.md` ADR-006).
+- [ ] 스모크 테스트: gtest 빌드 확인 + 반입한 JSON 라이브러리로 `data/samples.json`
+      예시 파일 파싱 1건 + 한글 시료명/고객명이 포함된 예시 데이터 저장→재실행→
+      콘솔 출력 왕복 확인.
+
+## Phase 1 — 도메인 모델 + 영속성 (TDD 필수)
+
+- [ ] `Sample`/`Order`/`OrderStatus`(`docs/SPEC.md` 2절, `productionQueuedAt`
+      포함) 모델 구현 및 JSON 직렬화/역직렬화. **이 Phase 완료 시점에 필드 구성을
+      확정(freeze)한다** — Phase 2 이후 여러 작업을 병렬로 진행할 계획이라면(아래
+      "병렬 진행 가이드" 참고) 이 구조체가 공통 기준선이므로 이후 임의로 필드를
+      추가/변경하지 않는다.
+- [ ] `data/samples.json`, `data/orders.json` CRUD 저장소 완성(파일 없음/빈
+      배열/손상 케이스에서 안전하게 처리).
+- [ ] 생산 큐는 별도 파일 없이 `PRODUCING` 상태 `Order`의 파생 뷰로 구현
+      (`docs/SPEC.md` 2.4).
+- [ ] **공유 순수 함수(도메인 유틸)**: 실 생산량 계산(`ceil(부족분 / yield)`)과
+      총 생산 시간 계산(`avgProductionTimeMin * 실 생산량`)을 Phase 4/5가 각자
+      다시 구현하지 않고 공통으로 가져다 쓸 수 있도록 이 Phase에서 먼저
+      구현·테스트한다(예: `src/Domain/ProductionCalculator`). Phase 4(승인 시
+      생산량 확정)와 Phase 5(생산 큐 진행 계산)가 이 함수를 공유하므로, 두 Phase가
+      서로의 완료를 기다리지 않고 병렬로 진행하려면 이 함수가 Phase 1에서 먼저
+      나와 있어야 한다.
+
+## Phase 2 — 시료 관리
+
+- [ ] `docs/features/sample-management.md` Acceptance Criteria 구현: 시료 등록,
+      목록 조회(+재고 표시), 이름 검색.
+- [ ] Controller/View 계층에서 실제 메뉴로 노출.
+
+## Phase 3 — 시료 주문(접수)
+
+- [ ] `docs/features/order-intake.md` 구현: 시료 ID 검증, 주문번호 채번,
+      `RESERVED` 상태 생성.
+
+## Phase 4 — 주문 승인 / 거절
+
+- [ ] `docs/features/order-approval-rejection.md` 구현: 재고 충분/부족 분기,
+      승인 시 `CONFIRMED`/`PRODUCING` 전환, 거절 시 `REJECTED` 전환.
+- [ ] 재고 부족 시 실 생산량은 Phase 1에서 만든 공유 순수 함수(`ceil(부족분 /
+      yield)`)를 그대로 호출해 사용한다(이 Phase에서 새로 만들지 않는다).
+- [ ] `PRODUCING` 전환 시 `productionQueuedAt`을 현재 시각으로 기록한다
+      (`docs/features/lazy-production-progress.md` 참고).
+
+## Phase 5 — 생산 라인
+
+- [ ] `docs/features/production-line.md` 구현: FIFO 생산 큐 조회, 생산 진행
+      표시, 생산 완료 시 `PRODUCING` → `CONFIRMED` 전환 및 재고 갱신.
+- [ ] `docs/features/lazy-production-progress.md` 구현: `productionQueuedAt`
+      기록(Phase 4의 승인 로직과 연계) + "현재 시각"을 파라미터로 받는 순수
+      재계산 함수(백그라운드 타이머 없음). 프로그램 시작 시/생산 라인·모니터링
+      메뉴 진입 시 재계산을 트리거하도록 연결한다.
+- [ ] Unit Test: 고정된 "현재 시각" 값을 주입해 (a) 완료 시각을 지난 주문의
+      자동 전환+재고 반영, (b) 아직 진행 중인 주문의 진행률/예상 완료 시각
+      계산, (c) 여러 건이 한 번에 완료 처리되는 케이스(프로그램을 오래 꺼둔
+      경우)를 각각 검증한다.
+
+## Phase 6 — 출고 처리
+
+- [ ] `docs/features/shipment-release.md` 구현: `CONFIRMED` 목록 조회, 출고
+      실행 시 `RELEASED` 전환.
+
+## Phase 7 — 모니터링 통합
+
+- [ ] `docs/features/monitoring.md` 구현: 상태별 주문 집계(REJECTED 제외),
+      시료별 재고 상태(여유/부족/고갈) + 여유율 계산.
+- [ ] Phase 0에서 이식한 `Mission1/DataMonitor` 로직이 실제 애플리케이션
+      데이터(다른 메뉴가 만든 `data/*.json` 변경분)에 대해 정확히 동작하는지
+      확인.
+
+## 병렬 진행 가이드 (Phase 2~7)
+
+Phase 번호는 순차 진행을 강제하는 순서가 아니다. 실제 하드 의존은 **Phase 0/1
+(솔루션 골격 + 도메인 모델 + 공유 순수 함수 확정)** 과 **Phase 8(최종 통합/검증)**
+뿐이다. Phase 1이 커밋되고 나면 Phase 2~7은 아래처럼 서로 독립적으로 진행할 수
+있다(각자 Phase 1의 `Sample`/`Order` 모델과 공유 유틸 함수만 참조하고, 서로의
+Controller/View 완성을 기다리지 않는다). TDD 필수 원칙(`../CLAUDE.md` 2절)은 병렬
+트랙 각각에도 동일하게 적용된다 — 트랙 브랜치별로 자체 Red→Green→Refactor 이력을
+남긴다.
+
+| 병렬 트랙 | Phase | 비고 |
+|---|---|---|
+| A | 2 (시료 관리) | Phase 3과 완전 독립 |
+| B | 3 (주문 접수) | 시료 조회는 Phase 1 Repository만 있으면 되므로 Phase 2 완료를 기다릴 필요 없음 |
+| C | 4 (승인/거절 로직) | Phase 1의 공유 생산량 계산 함수만 있으면 fixture 데이터로 단위 테스트 가능 |
+| D | 5 (생산 라인 + Lazy 재계산) | 마찬가지로 Phase 1만 있으면 됨. C(Phase 4)가 쓰는 `productionQueuedAt` 필드는 이미 Phase 1에서 확정돼 있으므로 C의 완료를 기다리지 않고 "그 필드가 채워져 있다고 가정"한 상태로 개발·테스트 가능 |
+| E | 6 (출고 처리) | 순수 상태 전이(`CONFIRMED`→`RELEASED`), Phase 1만 있으면 됨 |
+| F | 7 (모니터링) | `Mission1/DataMonitor`에서 이미 검증된 로직을 옮기는 작업이라 사실상 Phase 1 직후 가장 먼저 끝날 수 있는 트랙 |
+
+**Phase 0 내부도 병렬 가능**: ConsoleMVC 골격 확정 / DataPersistence 계층 반입 /
+DataMonitor 로직 확인 / DummyDataGenerator 반입 여부 판단은 서로 다른 소스를
+조사·설계하는 작업이라 지금 당장도 나눠 진행할 수 있다.
+
+### git branch + merge로 병렬 진행 시 확인 사항
+
+Phase 1까지 병합된 상태를 공통 베이스로 각 트랙을 별도 브랜치(예:
+`feature/sample-management`, `feature/order-intake`,
+`feature/approval-rejection`, `feature/production-line`,
+`feature/shipment-release`, `feature/monitoring`)로 분기해 진행하고 이후 병합하는
+방식은 **가능하다**. 다만 아래를 지켜야 충돌 없이 병합된다.
+
+1. **분기 시점**: Phase 0/1이 먼저 병합된 커밋에서만 분기한다. 아직 이 저장소는
+   최초 커밋조차 없으므로, "Phase 0/1 문서·골격 최초 커밋" → 그 커밋을 베이스로
+   각 트랙 브랜치 분기 순서를 지킨다.
+2. **공유 모델/유틸은 트랙 브랜치에서 변경 금지**: `Sample`/`Order` 구조체와
+   Phase 1의 공유 생산량 계산 함수는 베이스에 이미 확정돼 있어야 한다. 트랙
+   브랜치가 진행 중에 "필드가 하나 더 필요하다"는 걸 발견하면(이번에
+   `productionQueuedAt`을 추가로 발견한 것과 같은 상황), 그 변경은 베이스
+   브랜치에 먼저 반영하고 다른 트랙들은 그 이후에 rebase해야 한다 — 병렬
+   브랜치끼리 서로 모델 필드를 다르게 건드리면 병합 시 의미 충돌(텍스트 충돌이
+   아니라 로직 충돌)이 나기 쉽다.
+3. **`.slnx`/`.vcxproj` 동시 수정은 병합 충돌의 주 원인**: 각 트랙이 새 `.cpp`/`.h`
+   파일을 추가하면서 같은 프로젝트 파일(`ItemGroup`)에 줄을 추가하게 된다. 텍스트
+   충돌 자체는 대부분 "같은 위치에 여러 줄 추가"라 수동 병합이 어렵지 않지만,
+   **여러 브랜치를 한 번에(octopus) 병합하지 않고 하나씩 순서대로 병합 후 다음
+   브랜치를 그 위에 rebase**하는 방식을 권장한다. main.cpp(Composition Root)는
+   Phase 8에서만 수정하고, 트랙 브랜치들은 새 클래스 + 자체 테스트 파일 추가에만
+   집중해 main.cpp 충돌을 원천적으로 피한다.
+4. **병합 순서 자체는 기능적으로 무관**: A~F 트랙은 서로 논리적으로 독립이므로
+   어떤 순서로 병합해도 동작에 문제가 없다. Phase 번호 순서로 병합하는 것은
+   커밋 히스토리 가독성을 위한 선택일 뿐, 기술적 필수 조건은 아니다.
+5. **Phase 8은 마지막에 단독으로 분기**: 모든 트랙 브랜치가 병합된 이후에
+   분기해야 한다(메인 메뉴 Controller 배선과 전체 시나리오 검증은 다른 모든
+   트랙의 산출물을 전제로 하는 유일한 하드 순차 지점).
+6. **Claude Code로 실제 병렬 실행 시**: 트랙별로 `Agent` 툴을 `isolation:
+   "worktree"` 옵션으로 각각 실행하면 각 트랙이 독립된 git worktree(자체 브랜치)
+   에서 동시에 작업하고, 완료 시 브랜치명을 돌려받아 위 3~4번 규칙대로 순서대로
+   병합하면 된다.
+
+## Phase 8 — 메인 메뉴 통합 및 전체 플로우 검증
+
+- [ ] `docs/features/main-menu.md` 구현: 요약 정보 표시 + 전체 하위 메뉴 연결.
+- [ ] `verify` skill: 시료 등록 → 주문 접수 → 승인(재고 충분/부족 각 1건) 또는
+      거절 → (생산 완료 대기) → 출고 → 모니터링 재조회까지 전체 시나리오를
+      실제 빌드로 왕복 확인.
+- [ ] `code-review` skill 자가 점검 (계층 누수, Phase 0에서 이식한 코드와 이
+      저장소 컨벤션 간 불일치 여부 확인, Phase 1~7 전 구간에서 TDD
+      Red→Green→Refactor 이력이 실제로 지켜졌는지 확인).
+- [ ] README/PRD/features/PLAN 최신화, 전체 테스트 회귀 통과 확인.
